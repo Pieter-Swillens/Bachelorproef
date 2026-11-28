@@ -9,8 +9,8 @@ class ReplyToWijktAfVanReturnPath(private val registreerbaarDomeinService: Regis
     override val id = DetectiekenmerkId.A3_REPLY_TO_AF_VAN_RETURN_PATH
 
     override fun evaluate(email: Email): ExtractieResult {
-        val replyToDomein = email.replyToEmail.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
-        val returnPathDomein = email.returnPath.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
+        val replyToDomein = email.replyToEmail?.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
+        val returnPathDomein = email.returnPath?.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
 
         return if (replyToDomein == returnPathDomein) {
             ExtractieResult.NietAfwijkend

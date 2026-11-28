@@ -162,6 +162,33 @@ class ReplyToWijktAfVanReturnPathTest {
                             returnPathEmail = EmailAdres.from("test@email!be")
                         ).build()
                     )
+                ),
+                Arguments.of(
+                    Email.fromSnapshot(
+                        EmailSnapshotTestBuilder().build()
+                            .copy(
+                            replyToEmail = null,
+                            returnPathEmail = EmailAdres.from("test@email!be")
+                        )
+                    )
+                ),
+                Arguments.of(
+                    Email.fromSnapshot(
+                        EmailSnapshotTestBuilder().build()
+                            .copy(
+                            replyToEmail = EmailAdres.from("test@email.be"),
+                            returnPathEmail = null
+                        )
+                    )
+                ),
+                Arguments.of(
+                    Email.fromSnapshot(
+                        EmailSnapshotTestBuilder().build()
+                            .copy(
+                                replyToEmail = null,
+                                returnPathEmail = null
+                            )
+                    )
                 )
             )
         }

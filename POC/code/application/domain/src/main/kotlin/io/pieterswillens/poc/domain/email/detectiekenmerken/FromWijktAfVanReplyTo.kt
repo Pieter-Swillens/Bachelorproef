@@ -10,7 +10,7 @@ class FromWijktAfVanReplyTo(private val registreerbaarDomeinService: Registreerb
 
     override fun evaluate(email: Email): ExtractieResult {
         val fromDomein = email.fromEmail.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
-        val replyToDomein = email.replyToEmail.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
+        val replyToDomein = email.replyToEmail?.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
 
         return if (fromDomein == replyToDomein) {
             ExtractieResult.NietAfwijkend

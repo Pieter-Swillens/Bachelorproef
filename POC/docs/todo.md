@@ -13,6 +13,3 @@
 
 ## The way how `EmailAard` is determined in the CLI-adapter is NOT robust...
 Just checking if the path contains 'phishing' or 'legit' is just a quick and dirty solution (oops). Especially for the single email import, this should be done differently, by, for example, providing a `--label` argument in the command.
-
-## BUG: niet alle headers hoeven aanwezig te zijn in een ParsedEmail. Hierdoor zijn er heel wat parsing results die falen.
-Header kunnen ook null zijn. Dit dient in een "NietBepaalbaar" resultaat opgevangen te worden -> return type voor email moet dus nullable zijn.

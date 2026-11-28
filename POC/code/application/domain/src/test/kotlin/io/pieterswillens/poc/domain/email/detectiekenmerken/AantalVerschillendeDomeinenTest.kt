@@ -42,6 +42,24 @@ class AantalVerschillendeDomeinenTest {
         }
     }
 
+    @Nested
+    internal inner class `when one of the emails is null` {
+
+        private lateinit var result: ExtractieResult
+
+        fun setUp(email: Email) {
+            result = extractor.evaluate(email)
+        }
+
+        @ParameterizedTest
+        @ArgumentsSource(EmptyEmailTestParams::class)
+        fun `then the extractor reports NietBepaalbaar`(emailSnapshot: EmailSnapshot) {
+            setUp(Email.fromSnapshot(emailSnapshot))
+
+            assertThat(result).isEqualTo(ExtractieResult.NietBepaalbaar)
+        }
+    }
+
     class TestParams : ArgumentsProvider {
         private val firstEmailAdres = EmailAdres.from("pieter.swillens@student.hogent.be")
         private val secondEmailAdres = EmailAdres.from("pieter.swillens@gmail.com")
@@ -63,6 +81,19 @@ class AantalVerschillendeDomeinenTest {
                 Arguments.of(EmailSnapshotTestBuilder().with(fromEmail = secondEmailAdres, replyToEmail = firstEmailAdres, returnPathEmail = secondEmailAdres).build(), 2),
                 Arguments.of(EmailSnapshotTestBuilder().with(fromEmail = firstEmailAdres, replyToEmail = secondEmailAdres, returnPathEmail = thirdEmailAdres).build(), 3),
                 Arguments.of(EmailSnapshotTestBuilder().with(fromEmail = emailWithADomein, replyToEmail = emailWithADomein, returnPathEmail = anotherEmailWithTheSameDomein).build(), 1)
+            )
+        }
+    }
+
+    class EmptyEmailTestParams : ArgumentsProvider {
+        override fun provideArguments(
+            parameters: ParameterDeclarations,
+            context: ExtensionContext
+        ): Stream<out Arguments> {
+            return Stream.of(
+                Arguments.of(EmailSnapshotTestBuilder().build().copy(fromEmail = EmailAdres.noOps, replyToEmail = null, returnPathEmail = EmailAdres.noOps)),
+                Arguments.of(EmailSnapshotTestBuilder().build().copy(fromEmail = EmailAdres.noOps, replyToEmail = EmailAdres.noOps, returnPathEmail = null)),
+                Arguments.of(EmailSnapshotTestBuilder().build().copy(fromEmail = EmailAdres.noOps, replyToEmail = null, returnPathEmail = null)),
             )
         }
     }

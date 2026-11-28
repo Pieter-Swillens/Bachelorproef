@@ -13,8 +13,8 @@ import io.pieterswillens.poc.vocabulary.EmailMessageId
 class Email private constructor(
     val emailId: EmailId,
     val fromEmail: EmailAdres,
-    val replyToEmail: EmailAdres,
-    val returnPath: EmailAdres,
+    val replyToEmail: EmailAdres?,
+    val returnPath: EmailAdres?,
     val emailMessageId: EmailMessageId,
     status: EmailStatus
 ) {

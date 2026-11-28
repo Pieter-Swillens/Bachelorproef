@@ -10,7 +10,7 @@ class FromWijktAfVanReturnPath(private val registreerbaarDomeinService: Registre
 
     override fun evaluate(email: Email): ExtractieResult {
         val fromDomein = email.fromEmail.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
-        val returnPathDomein = email.returnPath.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
+        val returnPathDomein = email.returnPath?.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
 
         return if (fromDomein == returnPathDomein) {
             ExtractieResult.NietAfwijkend

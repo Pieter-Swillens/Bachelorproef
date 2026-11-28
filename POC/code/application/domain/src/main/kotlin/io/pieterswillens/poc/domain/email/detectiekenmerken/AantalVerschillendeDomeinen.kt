@@ -9,17 +9,12 @@ class AantalVerschillendeDomeinen(private val registreerbaarDomeinService: Regis
     override val id: DetectiekenmerkId = DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN
 
     override fun evaluate(email: Email): ExtractieResult {
-        val result = setOf(
-            email.fromEmail.toRegistreerbaarDomein(),
-            email.replyToEmail.toRegistreerbaarDomein(),
-            email.returnPath.toRegistreerbaarDomein(),
-        )
+        val from = email.fromEmail?.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
+        val replyTo = email.replyToEmail?.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
+        val returnPath = email.returnPath?.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
 
-        return if (result.any { it == null }) {
-            ExtractieResult.NietBepaalbaar
-        } else {
-            ExtractieResult.Gemeten(result.size)
-        }
+        val result = setOf(from, replyTo, returnPath)
+        return ExtractieResult.Gemeten(result.size)
     }
 
     private fun EmailAdres.toRegistreerbaarDomein() = when (val response = registreerbaarDomeinService.bepaalRegistreerbaarDomein(this.domeinnaam)) {

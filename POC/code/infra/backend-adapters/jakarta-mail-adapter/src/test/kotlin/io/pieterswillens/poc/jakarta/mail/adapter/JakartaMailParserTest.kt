@@ -3,10 +3,12 @@ package io.pieterswillens.poc.jakarta.mail.adapter
 import io.pieterswillens.poc.domain.email.ports.EmailParsingResult
 import io.pieterswillens.poc.domain.email.ports.ParsedEmail
 import io.pieterswillens.poc.jakarta.mail.adapter.config.JakartaMailParserConfig
+import io.pieterswillens.poc.testdoubles.email.testbuilders.RawEmailTestBuilder
 import io.pieterswillens.poc.vocabulary.EmailAdres
 import io.pieterswillens.poc.vocabulary.EmailMessageId
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
@@ -34,6 +36,28 @@ class JakartaMailParserTest {
         }
     }
 
+    @Test
+    fun `when the parser receives an email of which some headers are missing then those missing headers are parsed as null`() {
+        val messageId = EmailMessageId.random()
+        val expectedEmail = ParsedEmail(
+            from = EmailAdres.noOps,
+            replyTo = null,
+            returnPath = null,
+            messageId = messageId
+        )
+
+        val result = parser.parse(
+            RawEmailTestBuilder()
+                .with(fromEmail = EmailAdres.noOps, messageId = messageId.value)
+                .buildEmpty()
+                .content
+        )
+
+        assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
+            assertThat(it.parsedEmail).isEqualTo(expectedEmail)
+        }
+    }
+
     @ParameterizedTest
     @ArgumentsSource(InvalidEmailTestParams::class)
     fun `when an invalid mail provided then Mislukt is returned`(filePath: String) {
@@ -53,7 +77,7 @@ class JakartaMailParserTest {
                 Arguments.of(
                     "/mails/valid/eml/eml-same-from-and-reply-to-mail.eml",
                     ParsedEmail(
-                        replyTo = EmailAdres.from("reese.white@dfggameroud222.onmicrosoft.com"),
+                        replyTo = null,
                         from = EmailAdres.from("reese.white@dfggameroud222.onmicrosoft.com"),
                         returnPath = EmailAdres.from("reese.white@dfggameroud222.onmicrosoft.com"),
                         messageId = EmailMessageId.from("<CAMuz91Kr6tyUvpP22m95jg4OVCvOkLwCUrZ0VdNQFxPPNp--Ug@mail.gmail.com>")
@@ -71,7 +95,7 @@ class JakartaMailParserTest {
                 Arguments.of(
                     "/mails/valid/txt/txt-same-from-and-reply-to-mail.txt",
                     ParsedEmail(
-                        replyTo = EmailAdres.from("kre@munnari.OZ.AU"),
+                        replyTo = null,
                         from = EmailAdres.from("kre@munnari.OZ.AU"),
                         returnPath = EmailAdres.from("exmh-workers-admin@spamassassin.taint.org"),
                         messageId = EmailMessageId.from("<13258.1030015585@munnari.OZ.AU>")

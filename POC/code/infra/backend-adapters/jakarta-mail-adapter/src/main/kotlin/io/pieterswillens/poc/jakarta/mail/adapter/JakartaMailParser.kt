@@ -6,7 +6,6 @@ import io.pieterswillens.poc.domain.email.ports.ParsedEmail
 import io.pieterswillens.poc.jakarta.mail.adapter.config.JakartaMailParserConfig
 import io.pieterswillens.poc.vocabulary.EmailAdres
 import io.pieterswillens.poc.vocabulary.EmailMessageId
-import jakarta.mail.Address
 import jakarta.mail.internet.InternetAddress
 import jakarta.mail.internet.MimeMessage
 import org.slf4j.LoggerFactory
@@ -24,23 +23,23 @@ class JakartaMailParser(private val config: JakartaMailParserConfig): EmailParse
     }
 
     private fun MimeMessage.toParsedEmail() = ParsedEmail(
-        replyTo = replyTo[0].toEmailAdres(),
-        from = from[0].toEmailAdres(),
-        returnPath = returnPath[0].toEmailAdres(),
+        from = parseHeaderToEmailAdress("From")!!,
+        replyTo = parseHeaderToEmailAdress("Reply-To"),
+        returnPath = parseHeaderToEmailAdress("Return-Path"),
         messageId = EmailMessageId.from(messageID)
     )
 
-    private val MimeMessage.returnPath: List<Address>
-            get() = getHeader("Return-Path").map { InternetAddress(it) }
-
-    private fun Address.toEmailAdres(): EmailAdres {
-        return when (this) {
-            is InternetAddress -> EmailAdres.from(this.address)
-            else -> error("Unknown address type $this")
-        }
+    private fun MimeMessage.parseHeaderToEmailAdress(header: String): EmailAdres? {
+      return getHeader(header, ONLY_FIRST_HEADER)
+            ?.let { InternetAddress.parse(it) }
+            ?.firstOrNull()
+            ?.address
+            ?.let { EmailAdres.from(it) }
     }
 
     companion object {
         private val LOGGER = LoggerFactory.getLogger(JakartaMailParser::class.java)
+
+        private val ONLY_FIRST_HEADER = null
     }
 }

@@ -163,6 +163,15 @@ class FromWijktAfVanReturnPathTest {
                         ).build()
                     )
                 ),
+                Arguments.of(
+                    Email.fromSnapshot(
+                        EmailSnapshotTestBuilder().build()
+                            .copy(
+                            fromEmail = EmailAdres.from("test@email.be"),
+                            returnPathEmail = null
+                        )
+                    )
+                ),
             )
         }
     }

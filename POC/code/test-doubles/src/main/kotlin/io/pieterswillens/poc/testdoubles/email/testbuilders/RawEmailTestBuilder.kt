@@ -46,6 +46,17 @@ class RawEmailTestBuilder {
                 .toByteArray()
         )
 
+    fun buildEmpty(): RawEmail =
+        RawEmail(
+            bestandsnaam = bestandsnaam,
+            emailAard = emailAard,
+            content = EMPTY_EMAIL_TEMPLATE
+                .replace(FROM_EMAIL_PLACEHOLDER, fromEmail.value)
+                .replace(MESSAGE_ID_PLACEHOLDER, messageId)
+                .trimIndent()
+                .toByteArray()
+        )
+
     companion object {
         private const val FROM_EMAIL_PLACEHOLDER = "{FROM_EMAIL}"
         private const val REPLY_TO_EMAIL_PLACEHOLDER = "{REPLY_TO_EMAIL}"
@@ -56,6 +67,13 @@ class RawEmailTestBuilder {
             From: $FROM_EMAIL_PLACEHOLDER
             Reply-To: $REPLY_TO_EMAIL_PLACEHOLDER
             Return-Path: $RETURN_PATH_EMAIL_PLACEHOLDER
+            Message-Id: $MESSAGE_ID_PLACEHOLDER
+            
+            Dit is een test builder email
+        """
+
+        private const val EMPTY_EMAIL_TEMPLATE = """
+            From: $FROM_EMAIL_PLACEHOLDER
             Message-Id: $MESSAGE_ID_PLACEHOLDER
             
             Dit is een test builder email

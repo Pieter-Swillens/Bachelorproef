@@ -1,5 +1,6 @@
 package io.pieterswillens.poc.use.cases.risicomodel
 
+import io.pieterswillens.poc.api.TrainRisicomodelPresenter
 import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId
 import io.pieterswillens.poc.domain.risicomodel.GeefTrainingsDatasetResponse
 import io.pieterswillens.poc.domain.risicomodel.events.RisicoModelGetraind
@@ -28,8 +29,8 @@ class TrainRisicomodelUseCaseTest {
     private val risicoModelRepository = MockRisicoModelRepository()
     private val risicoModelTrainer = MockRisicomodelTrainer()
     private val useCase = TrainRisicoModelUseCase(
-        risicoModelTrainer = risicoModelTrainer,
-        risicoModelRepository = risicoModelRepository,
+        risicomodelTrainer = risicoModelTrainer,
+        risicomodelRepository = risicoModelRepository,
         geefTrainingsDatasetService = geefTrainingsDatasetService,
         eventPublisher = eventPublisher
     )
@@ -160,7 +161,7 @@ class TrainRisicomodelUseCaseTest {
         }
     }
 
-    open class FailingTrainRisicoModelPresenter: TrainRisicoModelPresenter {
+    open class FailingTrainRisicoModelPresenter: TrainRisicomodelPresenter {
         override fun risicoModelGetraind(risicoModelId: RisicomodelId) = TestUtils.fail()
         override fun nogGeenDatasetAangemaakt() = TestUtils.fail()
         override fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn() = TestUtils.fail()

@@ -4,10 +4,9 @@ import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId
 import io.pieterswillens.poc.domain.email.detectiekenmerken.ExtractieResult
 import io.pieterswillens.poc.vocabulary.EmailAard
 import io.pieterswillens.poc.vocabulary.EmailId
-import io.pieterswillens.poc.vocabulary.dataset.DatasetId
 
 interface GeefTrainingsDatasetService {
-    fun geefTrainingsSet(datasetId: DatasetId): GeefTrainingsDatasetResponse
+    fun geefTrainingsSet(): GeefTrainingsDatasetResponse
 }
 
 sealed interface GeefTrainingsDatasetResponse {

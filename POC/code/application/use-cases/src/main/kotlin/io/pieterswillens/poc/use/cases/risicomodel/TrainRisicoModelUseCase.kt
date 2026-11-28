@@ -1,12 +1,15 @@
 package io.pieterswillens.poc.use.cases.risicomodel
 
 import io.pieterswillens.poc.domain.EventPublisher
-import io.pieterswillens.poc.domain.risicomodel.*
+import io.pieterswillens.poc.domain.risicomodel.GeefTrainingsDatasetService
+import io.pieterswillens.poc.domain.risicomodel.RisicoModelRepository
+import io.pieterswillens.poc.domain.risicomodel.Risicomodel
+import io.pieterswillens.poc.domain.risicomodel.RisicomodelTrainer
 import io.pieterswillens.poc.domain.risicomodel.events.RisicoModelGetraind
+import io.pieterswillens.poc.domain.risicomodel.presenter.TrainRisicomodelDomainPresenter
 import io.pieterswillens.poc.use.cases.Command
 import io.pieterswillens.poc.use.cases.UseCase
 import io.pieterswillens.poc.vocabulary.Presenter
-import io.pieterswillens.poc.vocabulary.dataset.DatasetId
 import io.pieterswillens.poc.vocabulary.risicomodel.RisicomodelId
 
 class TrainRisicoModelUseCase(
@@ -14,36 +17,36 @@ class TrainRisicoModelUseCase(
     private val risicoModelRepository: RisicoModelRepository,
     private val geefTrainingsDatasetService: GeefTrainingsDatasetService,
     private val eventPublisher: EventPublisher
-): UseCase<TrainRisicoModelCommand, TrainRisicoModelPresenter> {
+) : UseCase<TrainRisicoModelCommand, TrainRisicoModelPresenter> {
     override fun execute(
-        command: TrainRisicoModelCommand,
-        presenter: TrainRisicoModelPresenter
+        command: TrainRisicoModelCommand, presenter: TrainRisicoModelPresenter
     ) {
-        when (val geefTrainingsDataResponse = geefTrainingsDatasetService.geefTrainingsSet(command.datasetId)) {
-            GeefTrainingsDatasetResponse.DatasetNotFound -> {
-                presenter.datasetNotFound(command.datasetId)
-                return
-            }
-            GeefTrainingsDatasetResponse.DetectiekenmerkenNogNietBerekend -> {
-                presenter.datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn(command.datasetId)
-                return
-            }
-            is GeefTrainingsDatasetResponse.Ok -> {
-                val risicomodel = Risicomodel.train(geefTrainingsDataResponse.trainingsData, risicoModelTrainer)
-                risicoModelRepository.save(risicomodel)
-                eventPublisher.publish(RisicoModelGetraind(risicomodel.risicomodelId))
-                presenter.risicoModelGetraind(risicomodel.risicomodelId)
-            }
+        Risicomodel.train(
+            geefTrainingsDatasetService = geefTrainingsDatasetService,
+            risicomodelTrainer = risicoModelTrainer,
+            presenter = presenter.asDomainPresenter()
+        )?.let { risicomodel ->
+            risicoModelRepository.save(risicomodel)
+            eventPublisher.publish(RisicoModelGetraind(risicomodel.risicomodelId))
+            presenter.risicoModelGetraind(risicomodel.risicomodelId)
         }
-
     }
 
+    private fun TrainRisicoModelPresenter.asDomainPresenter() = object : TrainRisicomodelDomainPresenter {
+        override fun nogGeenDatasetAangemaakt() {
+            this@asDomainPresenter.nogGeenDatasetAangemaakt()
+        }
+
+        override fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn() {
+            this@asDomainPresenter.datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn()
+        }
+    }
 }
 
-data class TrainRisicoModelCommand(val datasetId: DatasetId): Command
+data object TrainRisicoModelCommand : Command
 
-interface TrainRisicoModelPresenter: Presenter {
+interface TrainRisicoModelPresenter : Presenter {
     fun risicoModelGetraind(risicoModelId: RisicomodelId)
-    fun datasetNotFound(datasetId: DatasetId)
-    fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn(datasetId: DatasetId)
+    fun nogGeenDatasetAangemaakt()
+    fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn()
 }

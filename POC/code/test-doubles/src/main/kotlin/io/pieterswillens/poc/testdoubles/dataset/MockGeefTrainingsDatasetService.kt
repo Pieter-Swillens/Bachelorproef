@@ -7,15 +7,14 @@ import io.pieterswillens.poc.domain.email.detectiekenmerken.ExtractieResult
 import io.pieterswillens.poc.domain.risicomodel.GeefTrainingsDatasetResponse
 import io.pieterswillens.poc.domain.risicomodel.GeefTrainingsDatasetService
 import io.pieterswillens.poc.domain.risicomodel.TrainingsData
-import io.pieterswillens.poc.vocabulary.dataset.DatasetId
 
 class MockGeefTrainingsDatasetService(
     private val datasetRepository: DatasetRepository,
 ): GeefTrainingsDatasetService {
     var detectiekenmerkenNogNietBerekend = false
 
-    override fun geefTrainingsSet(datasetId: DatasetId): GeefTrainingsDatasetResponse {
-        val dataset = datasetRepository.get(datasetId)
+    override fun geefTrainingsSet(): GeefTrainingsDatasetResponse {
+        val dataset = datasetRepository.getLatest()
 
         if (detectiekenmerkenNogNietBerekend) {
             return GeefTrainingsDatasetResponse.DetectiekenmerkenNogNietBerekend

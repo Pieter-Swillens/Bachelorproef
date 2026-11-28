@@ -1,6 +1,7 @@
 package io.pieterswillens.poc.domain.risicomodel
 
 import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId
+import io.pieterswillens.poc.domain.risicomodel.presenter.TrainRisicomodelDomainPresenter
 import io.pieterswillens.poc.domain.risicomodel.standaardisatie.StandardisatieFitter
 import io.pieterswillens.poc.domain.risicomodel.standaardisatie.StandardisatieParameter
 import io.pieterswillens.poc.domain.risicomodel.standaardisatie.TrainingsDataStanardiser
@@ -14,9 +15,24 @@ class Risicomodel private constructor(
 ) {
     companion object {
         fun train(
-            trainingsdata: Set<TrainingsData>,
-            risicomodelTrainer: RisicomodelTrainer
-        ): Risicomodel {
+            geefTrainingsDatasetService: GeefTrainingsDatasetService,
+            risicomodelTrainer: RisicomodelTrainer,
+            presenter: TrainRisicomodelDomainPresenter
+        ): Risicomodel? {
+            return when (val geefTrainingsDataResponse = geefTrainingsDatasetService.geefTrainingsSet()) {
+                GeefTrainingsDatasetResponse.DatasetNotFound -> {
+                    presenter.nogGeenDatasetAangemaakt()
+                    null
+                }
+                GeefTrainingsDatasetResponse.DetectiekenmerkenNogNietBerekend -> {
+                    presenter.datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn()
+                    null
+                }
+                is GeefTrainingsDatasetResponse.Ok -> trainModel(geefTrainingsDataResponse.trainingsData, risicomodelTrainer)
+            }
+        }
+
+        private fun trainModel(trainingsdata: Set<TrainingsData>, risicomodelTrainer: RisicomodelTrainer): Risicomodel {
             val standardisatieMetrieken = StandardisatieFitter.fit(trainingsdata.map { it.kenmerkenprofiel })
             val gestandardiseerdeTrainingsData = TrainingsDataStanardiser.standaardiseer(
                 trainingsData = trainingsdata,

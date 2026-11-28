@@ -51,12 +51,12 @@ class TrainRisicomodelUseCaseTest {
 
         @BeforeEach
         fun setUp() {
-            useCase.execute(TrainRisicoModelCommand(datasetId), this)
+            useCase.execute(TrainRisicoModelCommand, this)
         }
 
         @Test
         fun `then the model is saved`() {
-            val geefTrainingsDataResponse = geefTrainingsDatasetService.geefTrainingsSet(datasetId) as GeefTrainingsDatasetResponse.Ok
+            val geefTrainingsDataResponse = geefTrainingsDatasetService.geefTrainingsSet() as GeefTrainingsDatasetResponse.Ok
             val expectedStandardisationMetrics = StandardisatieFitter.fit(geefTrainingsDataResponse.trainingsData.map { it.kenmerkenprofiel })
 
             assertThat(risicoModelRepository.storedItems.values).anySatisfy { risicoModel ->
@@ -95,8 +95,8 @@ class TrainRisicomodelUseCaseTest {
 
         @BeforeEach
         fun setUp() {
-            val randomDatasetId = DatasetId.createNew()
-            useCase.execute(TrainRisicoModelCommand(randomDatasetId), this)
+            datasetRepository.clear()
+            useCase.execute(TrainRisicoModelCommand, this)
         }
 
         @Test
@@ -119,7 +119,7 @@ class TrainRisicomodelUseCaseTest {
             assertThat(datasetNotFoundCalled).isTrue()
         }
 
-        override fun datasetNotFound(datasetId: DatasetId) {
+        override fun nogGeenDatasetAangemaakt() {
             this.datasetNotFoundCalled = true
         }
     }
@@ -132,7 +132,7 @@ class TrainRisicomodelUseCaseTest {
         @BeforeEach
         fun setUp() {
             geefTrainingsDatasetService.detectiekenmerkenNogNietBerekend = true
-            useCase.execute(TrainRisicoModelCommand(datasetId), this)
+            useCase.execute(TrainRisicoModelCommand, this)
         }
 
         @Test
@@ -155,14 +155,14 @@ class TrainRisicomodelUseCaseTest {
             assertThat(datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijnCalled).isTrue()
         }
 
-        override fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn(datasetId: DatasetId) {
+        override fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn() {
             this.datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijnCalled = true
         }
     }
 
     open class FailingTrainRisicoModelPresenter: TrainRisicoModelPresenter {
         override fun risicoModelGetraind(risicoModelId: RisicomodelId) = TestUtils.fail()
-        override fun datasetNotFound(datasetId: DatasetId) = TestUtils.fail()
-        override fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn(datasetId: DatasetId) = TestUtils.fail()
+        override fun nogGeenDatasetAangemaakt() = TestUtils.fail()
+        override fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn() = TestUtils.fail()
     }
 }

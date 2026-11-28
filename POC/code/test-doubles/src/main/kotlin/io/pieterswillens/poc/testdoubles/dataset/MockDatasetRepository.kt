@@ -15,6 +15,10 @@ class MockDatasetRepository: DatasetRepository {
         return storedItems[id]
     }
 
+    override fun getLatest(): Dataset? {
+        return storedItems.values.lastOrNull()
+    }
+
     fun clear() {
         this.storedItems.clear()
     }

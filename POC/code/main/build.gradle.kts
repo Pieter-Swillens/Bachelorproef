@@ -38,3 +38,7 @@ val systemTest by tasks.registering(Test::class) {
     classpath = sourceSets["test"].runtimeClasspath
     shouldRunAfter(tasks.named("test"))
 }
+
+configurations.all {
+    resolutionStrategy.force("com.google.protobuf:protobuf-java:4.36.2")
+}

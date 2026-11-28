@@ -5,3 +5,6 @@ Commands:
   registreer  Registreert een e-mail vanuit een .eml-bestand
   mkdataset   Creëert een dataset waartegen het model getraind kan worden. De
                 dataset is gebaseerd op de reeds geregistreerde e-mails.
+  train       Traint een risicomodel op basis van de meest recente dataset. Het
+                verkregen risicomodel kan later gebruikt worden om emails tegen
+                af te toetsen.

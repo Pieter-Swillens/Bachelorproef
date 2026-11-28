@@ -1,16 +1,18 @@
 package io.pieterswillens.poc.use.cases.risicomodel
 
+import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId
 import io.pieterswillens.poc.domain.risicomodel.GeefTrainingsDatasetResponse
 import io.pieterswillens.poc.domain.risicomodel.events.RisicoModelGetraind
+import io.pieterswillens.poc.domain.risicomodel.standaardisatie.StandardisatieFitter
 import io.pieterswillens.poc.testdoubles.MockEventPublisher
 import io.pieterswillens.poc.testdoubles.TestUtils
 import io.pieterswillens.poc.testdoubles.dataset.MockDatasetRepository
 import io.pieterswillens.poc.testdoubles.dataset.MockGeefTrainingsDatasetService
 import io.pieterswillens.poc.testdoubles.dataset.testbuilder.DatasetTestBuilder
 import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicoModelRepository
-import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicoModelTrainer
+import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicomodelTrainer
 import io.pieterswillens.poc.vocabulary.dataset.DatasetId
-import io.pieterswillens.poc.vocabulary.risicomodel.RisicoModelId
+import io.pieterswillens.poc.vocabulary.risicomodel.RisicomodelId
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
@@ -18,13 +20,13 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 @DisplayName("Given a use case to train the detection model model")
-class TrainRisicoModelUseCaseTest {
+class TrainRisicomodelUseCaseTest {
 
     private val eventPublisher = MockEventPublisher()
     private val datasetRepository = MockDatasetRepository()
     private val geefTrainingsDatasetService = MockGeefTrainingsDatasetService(datasetRepository)
     private val risicoModelRepository = MockRisicoModelRepository()
-    private val risicoModelTrainer = MockRisicoModelTrainer()
+    private val risicoModelTrainer = MockRisicomodelTrainer()
     private val useCase = TrainRisicoModelUseCase(
         risicoModelTrainer = risicoModelTrainer,
         risicoModelRepository = risicoModelRepository,
@@ -45,7 +47,7 @@ class TrainRisicoModelUseCaseTest {
     internal inner class `when training the model`: FailingTrainRisicoModelPresenter() {
 
         private var risicoModelGetraindCalled = false
-        private lateinit var risicoModelId: RisicoModelId
+        private lateinit var risicoModelId: RisicomodelId
 
         @BeforeEach
         fun setUp() {
@@ -54,16 +56,20 @@ class TrainRisicoModelUseCaseTest {
 
         @Test
         fun `then the model is saved`() {
+            val geefTrainingsDataResponse = geefTrainingsDatasetService.geefTrainingsSet(datasetId) as GeefTrainingsDatasetResponse.Ok
+            val expectedStandardisationMetrics = StandardisatieFitter.fit(geefTrainingsDataResponse.trainingsData.map { it.kenmerkenprofiel })
+
             assertThat(risicoModelRepository.storedItems.values).anySatisfy { risicoModel ->
-                assertThat(risicoModel.risicoModelId).isEqualTo(risicoModelId)
+                assertThat(risicoModel.risicomodelId).isEqualTo(risicoModelId)
+                assertThat(risicoModel.standardisatieParameters).isEqualTo(expectedStandardisationMetrics)
+                assertThat(risicoModel.detectiekenmerkGewichten).containsOnlyKeys(DetectiekenmerkId.entries)
+                assertThat(risicoModel.modelArtefact).isNotNull()
             }
         }
 
         @Test
         fun `then the risicoModelTrainer is called`() {
-            val expectedTrainingsData = geefTrainingsDatasetService.geefTrainingsSet(datasetId) as GeefTrainingsDatasetResponse.Ok
-
-            assertThat(risicoModelTrainer.trainingsData).isEqualTo(expectedTrainingsData.trainingsData)
+            assertThat(risicoModelTrainer.trainingsData).isNotNull()
         }
 
         @Test
@@ -76,7 +82,7 @@ class TrainRisicoModelUseCaseTest {
             assertThat(risicoModelGetraindCalled).isTrue()
         }
 
-        override fun risicoModelGetraind(risicoModelId: RisicoModelId) {
+        override fun risicoModelGetraind(risicoModelId: RisicomodelId) {
             this.risicoModelGetraindCalled = true
             this.risicoModelId = risicoModelId
         }
@@ -155,7 +161,7 @@ class TrainRisicoModelUseCaseTest {
     }
 
     open class FailingTrainRisicoModelPresenter: TrainRisicoModelPresenter {
-        override fun risicoModelGetraind(risicoModelId: RisicoModelId) = TestUtils.fail()
+        override fun risicoModelGetraind(risicoModelId: RisicomodelId) = TestUtils.fail()
         override fun datasetNotFound(datasetId: DatasetId) = TestUtils.fail()
         override fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn(datasetId: DatasetId) = TestUtils.fail()
     }

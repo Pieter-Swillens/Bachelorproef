@@ -10,7 +10,7 @@ import io.pieterswillens.poc.testdoubles.MockEventHandler
 import io.pieterswillens.poc.vocabulary.EmailAard
 import io.pieterswillens.poc.vocabulary.EmailId
 import io.pieterswillens.poc.vocabulary.dataset.DatasetId
-import io.pieterswillens.poc.vocabulary.risicomodel.RisicoModelId
+import io.pieterswillens.poc.vocabulary.risicomodel.RisicomodelId
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatCode
 import org.junit.jupiter.api.DisplayName
@@ -81,7 +81,7 @@ class InMemoryEventPublisherTest {
                 Arguments.of(DetectiekenmerkenBerekend(EmailId.createNew())),
                 Arguments.of(SampleOpgeslagen(EmailId.createNew())),
                 Arguments.of(DatasetGecreeerd(DatasetId.createNew())),
-                Arguments.of(RisicoModelGetraind(RisicoModelId.createNew()))
+                Arguments.of(RisicoModelGetraind(RisicomodelId.createNew()))
             )
         }
     }

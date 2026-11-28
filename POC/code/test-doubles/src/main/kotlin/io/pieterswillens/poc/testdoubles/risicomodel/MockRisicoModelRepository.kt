@@ -1,17 +1,17 @@
 package io.pieterswillens.poc.testdoubles.risicomodel
 
-import io.pieterswillens.poc.domain.risicomodel.RisicoModel
 import io.pieterswillens.poc.domain.risicomodel.RisicoModelRepository
-import io.pieterswillens.poc.vocabulary.risicomodel.RisicoModelId
+import io.pieterswillens.poc.domain.risicomodel.Risicomodel
+import io.pieterswillens.poc.vocabulary.risicomodel.RisicomodelId
 
 class MockRisicoModelRepository: RisicoModelRepository {
-    val storedItems = mutableMapOf<RisicoModelId, RisicoModel>()
+    val storedItems = mutableMapOf<RisicomodelId, Risicomodel>()
 
-    override fun save(aggregate: RisicoModel) {
-        storedItems[aggregate.risicoModelId] = aggregate
+    override fun save(aggregate: Risicomodel) {
+        storedItems[aggregate.risicomodelId] = aggregate
     }
 
-    override fun get(id: RisicoModelId): RisicoModel? {
+    override fun get(id: RisicomodelId): Risicomodel? {
         return storedItems[id]
     }
 

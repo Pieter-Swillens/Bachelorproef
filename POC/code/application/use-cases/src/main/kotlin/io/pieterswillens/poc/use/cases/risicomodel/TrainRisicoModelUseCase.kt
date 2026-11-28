@@ -7,10 +7,10 @@ import io.pieterswillens.poc.use.cases.Command
 import io.pieterswillens.poc.use.cases.UseCase
 import io.pieterswillens.poc.vocabulary.Presenter
 import io.pieterswillens.poc.vocabulary.dataset.DatasetId
-import io.pieterswillens.poc.vocabulary.risicomodel.RisicoModelId
+import io.pieterswillens.poc.vocabulary.risicomodel.RisicomodelId
 
 class TrainRisicoModelUseCase(
-    private val risicoModelTrainer: RisicoModelTrainer,
+    private val risicoModelTrainer: RisicomodelTrainer,
     private val risicoModelRepository: RisicoModelRepository,
     private val geefTrainingsDatasetService: GeefTrainingsDatasetService,
     private val eventPublisher: EventPublisher
@@ -29,10 +29,10 @@ class TrainRisicoModelUseCase(
                 return
             }
             is GeefTrainingsDatasetResponse.Ok -> {
-                val risicomodel = RisicoModel.train(geefTrainingsDataResponse.trainingsData, risicoModelTrainer)
+                val risicomodel = Risicomodel.train(geefTrainingsDataResponse.trainingsData, risicoModelTrainer)
                 risicoModelRepository.save(risicomodel)
-                eventPublisher.publish(RisicoModelGetraind(risicomodel.risicoModelId))
-                presenter.risicoModelGetraind(risicomodel.risicoModelId)
+                eventPublisher.publish(RisicoModelGetraind(risicomodel.risicomodelId))
+                presenter.risicoModelGetraind(risicomodel.risicomodelId)
             }
         }
 
@@ -43,7 +43,7 @@ class TrainRisicoModelUseCase(
 data class TrainRisicoModelCommand(val datasetId: DatasetId): Command
 
 interface TrainRisicoModelPresenter: Presenter {
-    fun risicoModelGetraind(risicoModelId: RisicoModelId)
+    fun risicoModelGetraind(risicoModelId: RisicomodelId)
     fun datasetNotFound(datasetId: DatasetId)
     fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn(datasetId: DatasetId)
 }

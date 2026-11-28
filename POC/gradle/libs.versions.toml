@@ -14,6 +14,7 @@ angus-mail = "2.1.0-M1"
 picocli = "4.7.7"
 slf4j = "2.0.20"
 logback = "1.6.6"
+tribuo = "4.3.2"
 
 [libraries]
 kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
@@ -26,12 +27,15 @@ angus-mail = { module = "org.eclipse.angus:angus-mail", version.ref = "angus-mai
 picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
 slf4j = { module= "org.slf4j:slf4j-api", version.ref = "slf4j" }
 logback = { module= "ch.qos.logback:logback-classic", version.ref = "logback" }
+tribuo-core = { module = "org.tribuo:tribuo-core", version.ref = "tribuo" }
+tribuo-classification-liblinear = { module = "org.tribuo:tribuo-classification-liblinear", version.ref = "tribuo" }
 
 # Libraries can be bundled together for easier import
 [bundles]
 kotlinxEcosystem = ["kotlinxDatetime", "kotlinxSerialization", "kotlinxCoroutines"]
 jakartaMail = ["jakarta-mail", "angus-mail"]
 logging = ["slf4j", "logback"]
+tribuo = ["tribuo-core", "tribuo-classification-liblinear"]
 
 [plugins]
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

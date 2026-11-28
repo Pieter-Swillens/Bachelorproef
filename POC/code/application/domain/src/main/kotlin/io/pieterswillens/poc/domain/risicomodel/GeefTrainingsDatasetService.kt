@@ -11,12 +11,12 @@ interface GeefTrainingsDatasetService {
 }
 
 sealed interface GeefTrainingsDatasetResponse {
-    data class Ok(val trainingsData: Set<TainingsData>): GeefTrainingsDatasetResponse
+    data class Ok(val trainingsData: Set<TrainingsData>): GeefTrainingsDatasetResponse
     data object DatasetNotFound : GeefTrainingsDatasetResponse
     data object DetectiekenmerkenNogNietBerekend : GeefTrainingsDatasetResponse
 }
 
-data class TainingsData(
+data class TrainingsData(
     val emailId: EmailId,
     val emailAard: EmailAard,
     val kenmerkenprofiel: Map<DetectiekenmerkId, ExtractieResult>

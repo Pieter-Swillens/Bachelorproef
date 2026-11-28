@@ -6,7 +6,7 @@ import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId
 import io.pieterswillens.poc.domain.email.detectiekenmerken.ExtractieResult
 import io.pieterswillens.poc.domain.risicomodel.GeefTrainingsDatasetResponse
 import io.pieterswillens.poc.domain.risicomodel.GeefTrainingsDatasetService
-import io.pieterswillens.poc.domain.risicomodel.TainingsData
+import io.pieterswillens.poc.domain.risicomodel.TrainingsData
 import io.pieterswillens.poc.vocabulary.dataset.DatasetId
 
 class MockGeefTrainingsDatasetService(
@@ -28,7 +28,7 @@ class MockGeefTrainingsDatasetService(
         }
     }
 
-    private fun Sample.toTrainingsData() = TainingsData(
+    private fun Sample.toTrainingsData() = TrainingsData(
         emailId = emailId,
         emailAard = aard,
         kenmerkenprofiel = mapOf(DetectiekenmerkId.A1_FROM_WIJKT_AF_VAN_REPLY_TO to ExtractieResult.NietAfwijkend)

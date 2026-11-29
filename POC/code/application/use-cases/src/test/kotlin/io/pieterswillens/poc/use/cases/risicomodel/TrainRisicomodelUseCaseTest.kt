@@ -65,6 +65,7 @@ class TrainRisicomodelUseCaseTest {
                 assertThat(risicoModel.standardisatieParameters).isEqualTo(expectedStandardisationMetrics)
                 assertThat(risicoModel.detectiekenmerkGewichten).containsOnlyKeys(DetectiekenmerkId.entries)
                 assertThat(risicoModel.modelArtefact).isNotNull()
+                assertThat(risicoModel.hyperParameters).isNotNull()
             }
         }
 

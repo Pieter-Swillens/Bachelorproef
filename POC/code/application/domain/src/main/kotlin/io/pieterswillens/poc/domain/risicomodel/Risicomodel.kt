@@ -11,7 +11,8 @@ class Risicomodel private constructor(
     val risicomodelId: RisicomodelId,
     val standardisatieParameters: Map<DetectiekenmerkId, StandardisatieParameter>,
     val detectiekenmerkGewichten: Map<DetectiekenmerkId, Double>,
-    val modelArtefact: ModelArtefact
+    val modelArtefact: ModelArtefact,
+    val hyperParameters: HyperParameters
 ) {
     companion object {
         fun train(
@@ -44,7 +45,8 @@ class Risicomodel private constructor(
                     risicomodelId = RisicomodelId.createNew(),
                     standardisatieParameters = standardisatieMetrieken,
                     detectiekenmerkGewichten = response.gewichten,
-                    modelArtefact = response.artefact
+                    modelArtefact = response.artefact,
+                    hyperParameters = response.hyperParameters,
                 )
             }
         }

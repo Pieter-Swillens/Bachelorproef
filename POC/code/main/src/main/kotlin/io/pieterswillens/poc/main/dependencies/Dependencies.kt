@@ -2,8 +2,6 @@ package io.pieterswillens.poc.main.dependencies
 
 import io.pieterswillens.poc.domain.EventHandler
 import io.pieterswillens.poc.domain.email.detectiekenmerken.*
-import io.pieterswillens.poc.domain.risicomodel.GeefTrainingsDatasetService
-import io.pieterswillens.poc.domain.risicomodel.RisicomodelTrainer
 import io.pieterswillens.poc.guava.adapter.GuavaRegistreerbaarDomeinService
 import io.pieterswillens.poc.inmemory.eventpublisher.InMemoryEventPublisher
 import io.pieterswillens.poc.jakarta.mail.adapter.JakartaMailParser
@@ -13,6 +11,7 @@ import io.pieterswillens.poc.testdoubles.dataset.MockGeefTrainingsDatasetService
 import io.pieterswillens.poc.testdoubles.dataset.MockSampleRepository
 import io.pieterswillens.poc.testdoubles.email.MockEmailRepository
 import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicoModelRepository
+import io.pieterswillens.poc.tribuo.adapter.TribuoLogisticRegressionTrainerFactory
 import io.pieterswillens.poc.tribuo.adapter.TribuoRisicomodelTrainer
 import io.pieterswillens.poc.tribuo.adapter.config.TribuoConfigProperties
 import io.pieterswillens.poc.use.cases.dataset.CreeerDatasetUseCase
@@ -38,11 +37,13 @@ internal object Dependencies {
     internal val datasetRepository = MockDatasetRepository()
     internal val risicomodelRepository = MockRisicoModelRepository()
 
+    private val tribuoTrainerFactory = TribuoLogisticRegressionTrainerFactory(tribuoConfigProperties)
+
     /* --- SERVICES --- */
     private val registreerbaarDomeinService = GuavaRegistreerbaarDomeinService()
     internal val geefSamplesService = sampleRepository
     private val geefTrainingsDatasetService = MockGeefTrainingsDatasetService(datasetRepository)
-    private val risicomodelTrainer = TribuoRisicomodelTrainer(tribuoConfigProperties)
+    private val risicomodelTrainer = TribuoRisicomodelTrainer(tribuoConfigProperties, tribuoTrainerFactory)
 
     /* --- REGISTRIES --- */
     internal val detectiekenmerkenRegistry = DetectiekenmerkenRegistry(

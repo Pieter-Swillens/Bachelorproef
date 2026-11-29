@@ -1,35 +1,66 @@
 package io.pieterswillens.poc.tribuo.adapter
 
 import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId
-import io.pieterswillens.poc.domain.risicomodel.ModelArtefact
-import io.pieterswillens.poc.domain.risicomodel.RisicomodelTrainer
-import io.pieterswillens.poc.domain.risicomodel.RisicomodelTrainingResponse
+import io.pieterswillens.poc.domain.risicomodel.*
 import io.pieterswillens.poc.domain.risicomodel.standaardisatie.GestandardiseerdeTrainingsData
 import io.pieterswillens.poc.tribuo.adapter.config.TribuoConfigProperties
 import io.pieterswillens.poc.vocabulary.EmailAard
+import io.pieterswillens.poc.vocabulary.dataset.Seed
 import org.tribuo.Model
 import org.tribuo.MutableDataset
 import org.tribuo.classification.Label
 import org.tribuo.classification.LabelFactory
-import org.tribuo.classification.liblinear.LibLinearClassificationTrainer
-import org.tribuo.classification.liblinear.LinearClassificationType
+import org.tribuo.classification.evaluation.LabelEvaluation
+import org.tribuo.classification.evaluation.LabelEvaluator
+import org.tribuo.evaluation.CrossValidation
 import org.tribuo.impl.ArrayExample
 import org.tribuo.provenance.SimpleDataSourceProvenance
 import java.io.ByteArrayOutputStream
 
-class TribuoRisicomodelTrainer(tribuoConfigProperties: TribuoConfigProperties) : RisicomodelTrainer {
-    val trainer = LibLinearClassificationTrainer(
-        LinearClassificationType(LinearClassificationType.LinearType.L1R_LR),
-        tribuoConfigProperties.cost,
-        tribuoConfigProperties.maxIterations,
-        tribuoConfigProperties.terminationCriterion
-    )
-
+class TribuoRisicomodelTrainer(
+    private val tribuoConfigProperties: TribuoConfigProperties,
+    private val trainerFactory: TribuoLogisticRegressionTrainerFactory
+) : RisicomodelTrainer {
     override fun train(trainingsData: Set<GestandardiseerdeTrainingsData>): RisicomodelTrainingResponse {
         val dataset = trainingsData.toTribuoDataset()
-        val model = trainer.train(dataset)
 
-        return RisicomodelTrainingResponse.Ok(model.phishingGewichten(), model.toArtefact())
+        val crossValidationResults = tribuoConfigProperties.costs.map { dataset.crossValidate(it) }
+        val costForBestFpr = crossValidationResults.findBestFpr()
+
+        val model = trainerFactory.createForCost(costForBestFpr).train(dataset)
+
+        return RisicomodelTrainingResponse.Ok(
+            gewichten = model.phishingGewichten(),
+            artefact = model.toArtefact(),
+            hyperParameters = HyperParameters(costForBestFpr, crossValidationResults),
+        )
+    }
+
+    private fun MutableDataset<Label?>.crossValidate(cost: Double): CrossValidatieResult {
+        val phishingLabel = Label(PHISHING_LABEL)
+        val trainer = trainerFactory.createForCost(cost)
+
+        val crossValidation = CrossValidation(trainer, this, LabelEvaluator(), tribuoConfigProperties.numberOfFolds, Seed.DEFAULT.value.toLong())
+        val result = crossValidation.evaluate().map { it.a }
+
+        return CrossValidatieResult(
+            cost = cost,
+            fprPerFold = result.map { calculateFpr(it, phishingLabel) },
+            recallPerFold = result.map { it.recall(phishingLabel) }
+        )
+    }
+
+    fun calculateFpr(evaluationResult: LabelEvaluation, label: Label): Double {
+        val falsePositives = evaluationResult.fp(label)
+        val trueNegatives = evaluationResult.tn(label)
+
+        return falsePositives / (falsePositives + trueNegatives)
+    }
+
+    private fun List<CrossValidatieResult>.findBestFpr(): Double {
+        return this.filter { it.recallPerFold.average() >= tribuoConfigProperties.minimumRecall }
+            .minByOrNull { it.fprPerFold.average() }!!
+            .cost
     }
 
     private fun Set<GestandardiseerdeTrainingsData>.toTribuoDataset(): MutableDataset<Label?> {

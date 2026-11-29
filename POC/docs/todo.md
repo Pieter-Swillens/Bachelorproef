@@ -13,3 +13,8 @@
 
 ## The way how `EmailAard` is determined in the CLI-adapter is NOT robust...
 Just checking if the path contains 'phishing' or 'legit' is just a quick and dirty solution (oops). Especially for the single email import, this should be done differently, by, for example, providing a `--label` argument in the command.
+
+## Tribuo adapter should return nothing if fpr of cross validation < 3% (new response path)
+
+## wiring bug in `Dependencies`
+`MockGeefTrainingsDatasetService(datasetRepository)` returns a mock kenmerkenprofiel 

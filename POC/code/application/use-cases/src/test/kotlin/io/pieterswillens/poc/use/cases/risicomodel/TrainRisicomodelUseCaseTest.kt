@@ -10,7 +10,7 @@ import io.pieterswillens.poc.testdoubles.TestUtils
 import io.pieterswillens.poc.testdoubles.dataset.MockDatasetRepository
 import io.pieterswillens.poc.testdoubles.dataset.MockGeefTrainingsDatasetService
 import io.pieterswillens.poc.testdoubles.dataset.testbuilder.DatasetTestBuilder
-import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicoModelRepository
+import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicomodelRepository
 import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicomodelTrainer
 import io.pieterswillens.poc.vocabulary.dataset.DatasetId
 import io.pieterswillens.poc.vocabulary.risicomodel.RisicomodelId
@@ -26,7 +26,7 @@ class TrainRisicomodelUseCaseTest {
     private val eventPublisher = MockEventPublisher()
     private val datasetRepository = MockDatasetRepository()
     private val geefTrainingsDatasetService = MockGeefTrainingsDatasetService(datasetRepository)
-    private val risicoModelRepository = MockRisicoModelRepository()
+    private val risicoModelRepository = MockRisicomodelRepository()
     private val risicoModelTrainer = MockRisicomodelTrainer()
     private val useCase = TrainRisicoModelUseCase(
         risicomodelTrainer = risicoModelTrainer,

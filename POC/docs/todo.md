@@ -17,4 +17,7 @@ Just checking if the path contains 'phishing' or 'legit' is just a quick and dir
 ## Tribuo adapter should return nothing if fpr of cross validation < 3% (new response path)
 
 ## wiring bug in `Dependencies`
-`MockGeefTrainingsDatasetService(datasetRepository)` returns a mock kenmerkenprofiel 
+`MockGeefTrainingsDatasetService(datasetRepository)` returns a mock kenmerkenprofiel
+
+## Tight coupling between aggregate and storage -> decouple through mapping
+## Services such as `InMemoryGeefTrainingsDatasetService` take in repositories, giving them direct acces to aggregates which should not be possible.

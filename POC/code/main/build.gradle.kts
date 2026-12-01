@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":jakarta-mail-adapter"))
     implementation(project(":tribuo-adapter"))
     implementation(project(":in-memory-event-publisher"))
+    implementation(project(":in-memory-adapter"))
 
     testImplementation(testFixtures(project(":acceptance-tests-adapter")))
 

@@ -23,6 +23,6 @@ class DetectiekenmerkenBerekendTestBuilder internal constructor(
     )
 
     companion object {
-        private val DEFAULT_KENMERKENPROFEEL = mapOf(DetectiekenmerkId.A1_FROM_WIJKT_AF_VAN_REPLY_TO to ExtractieResult.NietAfwijkend)
+        private val DEFAULT_KENMERKENPROFEEL = DetectiekenmerkId.entries.map { it to ExtractieResult.NietAfwijkend }.toMap()
     }
 }

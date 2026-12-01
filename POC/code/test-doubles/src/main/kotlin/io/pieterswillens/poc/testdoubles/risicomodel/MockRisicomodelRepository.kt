@@ -1,10 +1,10 @@
 package io.pieterswillens.poc.testdoubles.risicomodel
 
-import io.pieterswillens.poc.domain.risicomodel.RisicoModelRepository
 import io.pieterswillens.poc.domain.risicomodel.Risicomodel
+import io.pieterswillens.poc.domain.risicomodel.RisicomodelRepository
 import io.pieterswillens.poc.vocabulary.risicomodel.RisicomodelId
 
-class MockRisicoModelRepository: RisicoModelRepository {
+class MockRisicomodelRepository: RisicomodelRepository {
     val storedItems = mutableMapOf<RisicomodelId, Risicomodel>()
 
     override fun save(aggregate: Risicomodel) {

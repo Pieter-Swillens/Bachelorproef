@@ -14,9 +14,8 @@ class MockEmailRepository: EmailRepository, EmailUniquenessValidator {
         this.storedItems[aggregate.emailId] = aggregate
     }
 
-    override fun get(id: EmailId): Email? {
-        return storedItems[id]
-    }
+    override fun get(id: EmailId) = storedItems[id]
+    override fun list() = storedItems.values.toList()
 
     override fun validate(messageId: EmailMessageId): EmailUniquenessValidationResult {
         val storedEmail = this.storedItems
@@ -30,8 +29,5 @@ class MockEmailRepository: EmailRepository, EmailUniquenessValidator {
         }
     }
 
-    fun clear() {
-        this.storedItems.clear()
-    }
-
+    fun clear() = this.storedItems.clear()
 }

@@ -30,6 +30,8 @@ class MockGeefTrainingsDatasetService(
     private fun Sample.toTrainingsData() = TrainingsData(
         emailId = emailId,
         emailAard = aard,
-        kenmerkenprofiel = mapOf(DetectiekenmerkId.A1_FROM_WIJKT_AF_VAN_REPLY_TO to ExtractieResult.NietAfwijkend)
+        kenmerkenprofiel = DetectiekenmerkId.entries.map {
+            it to ExtractieResult.NietAfwijkend
+        }.toMap()
     )
 }

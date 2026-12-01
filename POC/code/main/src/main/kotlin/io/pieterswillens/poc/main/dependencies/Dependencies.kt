@@ -4,13 +4,15 @@ import io.pieterswillens.poc.domain.EventHandler
 import io.pieterswillens.poc.domain.email.detectiekenmerken.*
 import io.pieterswillens.poc.guava.adapter.GuavaRegistreerbaarDomeinService
 import io.pieterswillens.poc.inmemory.eventpublisher.InMemoryEventPublisher
+import io.pieterswillens.poc.inmemory.storage.InMemoryDatasetRepository
+import io.pieterswillens.poc.inmemory.storage.InMemoryEmailUniquenessValidator
+import io.pieterswillens.poc.inmemory.storage.repository.InMemoryEmailRepository
+import io.pieterswillens.poc.inmemory.storage.repository.InMemoryGeefSamplesService
+import io.pieterswillens.poc.inmemory.storage.repository.InMemoryRisicomodelRepository
+import io.pieterswillens.poc.inmemory.storage.repository.InMemorySampleRepository
+import io.pieterswillens.poc.inmemory.storage.service.InMemoryGeefTrainingsDatasetService
 import io.pieterswillens.poc.jakarta.mail.adapter.JakartaMailParser
 import io.pieterswillens.poc.jakarta.mail.adapter.config.JakartaMailParserConfig
-import io.pieterswillens.poc.testdoubles.dataset.MockDatasetRepository
-import io.pieterswillens.poc.testdoubles.dataset.MockGeefTrainingsDatasetService
-import io.pieterswillens.poc.testdoubles.dataset.MockSampleRepository
-import io.pieterswillens.poc.testdoubles.email.MockEmailRepository
-import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicoModelRepository
 import io.pieterswillens.poc.tribuo.adapter.TribuoLogisticRegressionTrainerFactory
 import io.pieterswillens.poc.tribuo.adapter.TribuoRisicomodelTrainer
 import io.pieterswillens.poc.tribuo.adapter.config.TribuoConfigProperties
@@ -32,17 +34,18 @@ internal object Dependencies {
     private val eventPublisher = InMemoryEventPublisher(eventHandlers)
 
     private val emailParser = JakartaMailParser(JakartaMailParserConfig)
-    internal val emailRepository = MockEmailRepository()
-    internal val sampleRepository = MockSampleRepository()
-    internal val datasetRepository = MockDatasetRepository()
-    internal val risicomodelRepository = MockRisicoModelRepository()
+    internal val emailRepository = InMemoryEmailRepository()
+    internal val sampleRepository = InMemorySampleRepository()
+    internal val datasetRepository = InMemoryDatasetRepository()
+    internal val risicomodelRepository = InMemoryRisicomodelRepository()
 
     private val tribuoTrainerFactory = TribuoLogisticRegressionTrainerFactory(tribuoConfigProperties)
 
     /* --- SERVICES --- */
+    private val uniquenessValidator = InMemoryEmailUniquenessValidator(emailRepository)
     private val registreerbaarDomeinService = GuavaRegistreerbaarDomeinService()
-    internal val geefSamplesService = sampleRepository
-    private val geefTrainingsDatasetService = MockGeefTrainingsDatasetService(datasetRepository)
+    internal val geefSamplesService = InMemoryGeefSamplesService(sampleRepository)
+    private val geefTrainingsDatasetService = InMemoryGeefTrainingsDatasetService(datasetRepository, emailRepository)
     private val risicomodelTrainer = TribuoRisicomodelTrainer(tribuoConfigProperties, tribuoTrainerFactory)
 
     /* --- REGISTRIES --- */
@@ -56,7 +59,7 @@ internal object Dependencies {
     )
 
     /* --- USE CASES --- */
-    internal val registreerEmail = RegistreerEmailUseCase(emailParser, emailRepository, emailRepository, eventPublisher)
+    internal val registreerEmail = RegistreerEmailUseCase(emailParser, uniquenessValidator, emailRepository, eventPublisher)
     private val berekenDetectiekenmerkenUseCase = BerekenDetectiekenmerkenUseCase(detectiekenmerkenRegistry, emailRepository, eventPublisher)
     private val slaSampleOpUseCase = SlaSampleOpUseCase(sampleRepository, eventPublisher)
     internal val creeerDataset = CreeerDatasetUseCase(geefSamplesService, datasetRepository, eventPublisher)

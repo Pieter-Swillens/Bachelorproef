@@ -14,8 +14,9 @@ class MockSampleRepository: SampleRepository, GeefSamplesService {
     }
 
     override fun get(id: EmailId) = this.storedItems[id]
+    override fun list() = storedItems.values.toSet()
 
-    override fun geefSamples() = storedItems.values.toSet()
+    override fun geefSamples() = list()
 
     fun fill(size: Int, emailAard: EmailAard? = null) {
         for (index in 1..size) {

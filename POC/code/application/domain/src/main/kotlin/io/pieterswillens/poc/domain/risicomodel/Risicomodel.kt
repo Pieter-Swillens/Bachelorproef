@@ -50,5 +50,15 @@ class Risicomodel private constructor(
                 )
             }
         }
+
+        fun fromSnapshot(snapshot: RisicomodelSnapshot): Risicomodel {
+            return Risicomodel(
+                risicomodelId = snapshot.risicomodelId,
+                standardisatieParameters = snapshot.standardisatieParameters,
+                detectiekenmerkGewichten = snapshot.detectiekenmerkGewichten,
+                modelArtefact = snapshot.modelArtefact,
+                hyperParameters = snapshot.hyperParameters
+            )
+        }
     }
 }

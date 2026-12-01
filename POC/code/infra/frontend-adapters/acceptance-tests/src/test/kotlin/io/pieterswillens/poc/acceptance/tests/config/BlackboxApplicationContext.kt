@@ -11,7 +11,7 @@ import io.pieterswillens.poc.testdoubles.dataset.MockSampleRepository
 import io.pieterswillens.poc.testdoubles.email.MockDetectiekenmerken
 import io.pieterswillens.poc.testdoubles.email.MockEmailRepository
 import io.pieterswillens.poc.testdoubles.email.StubbedEmailParser
-import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicoModelRepository
+import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicomodelRepository
 import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicomodelTrainer
 import io.pieterswillens.poc.use.cases.dataset.CreeerDatasetUseCase
 import io.pieterswillens.poc.use.cases.dataset.SlaSampleOpUseCase
@@ -29,7 +29,7 @@ class BlackboxApplicationContext: ApplicationContext {
     override val emailRepository: MockEmailRepository = MockEmailRepository()
     override val sampleRepository = MockSampleRepository()
     override val datasetRepository = MockDatasetRepository()
-    override val risicomodelRepository = MockRisicoModelRepository()
+    override val risicomodelRepository = MockRisicomodelRepository()
 
     /* --- SERVICES --- */
     private val emailParser = StubbedEmailParser()

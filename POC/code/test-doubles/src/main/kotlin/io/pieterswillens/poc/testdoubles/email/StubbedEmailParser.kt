@@ -4,6 +4,7 @@ import io.pieterswillens.poc.domain.email.ports.EmailParser
 import io.pieterswillens.poc.domain.email.ports.EmailParsingResult
 import io.pieterswillens.poc.domain.email.ports.ParsedEmail
 import io.pieterswillens.poc.vocabulary.EmailAdres
+import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
 
 class StubbedEmailParser : EmailParser {
@@ -17,6 +18,7 @@ class StubbedEmailParser : EmailParser {
             replyTo = EmailAdres.noOps,
             from = EmailAdres.noOps,
             returnPath = EmailAdres.noOps,
+            displayName = EmailDisplayName.from("Pieter Swillens"),
             messageId = EmailMessageId.random()
         )
     }

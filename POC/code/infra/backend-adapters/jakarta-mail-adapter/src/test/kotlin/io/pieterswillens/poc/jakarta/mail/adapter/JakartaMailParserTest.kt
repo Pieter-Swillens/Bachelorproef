@@ -5,6 +5,7 @@ import io.pieterswillens.poc.domain.email.ports.ParsedEmail
 import io.pieterswillens.poc.jakarta.mail.adapter.config.JakartaMailParserConfig
 import io.pieterswillens.poc.testdoubles.email.testbuilders.RawEmailTestBuilder
 import io.pieterswillens.poc.vocabulary.EmailAdres
+import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
@@ -43,6 +44,7 @@ class JakartaMailParserTest {
             from = EmailAdres.noOps,
             replyTo = null,
             returnPath = null,
+            displayName = null,
             messageId = messageId
         )
 
@@ -80,6 +82,7 @@ class JakartaMailParserTest {
                         replyTo = null,
                         from = EmailAdres.from("reese.white@dfggameroud222.onmicrosoft.com"),
                         returnPath = EmailAdres.from("reese.white@dfggameroud222.onmicrosoft.com"),
+                        displayName = EmailDisplayName.from("Laatste Waarschuwing ⚠️"),
                         messageId = EmailMessageId.from("<CAMuz91Kr6tyUvpP22m95jg4OVCvOkLwCUrZ0VdNQFxPPNp--Ug@mail.gmail.com>")
                     )
                 ),
@@ -89,6 +92,7 @@ class JakartaMailParserTest {
                         replyTo = EmailAdres.from("reply@2ndal7.com"),
                         from = EmailAdres.from("bowen.mo@up.ac.pa"),
                         returnPath = EmailAdres.from("bowen.mo@up.ac.pa"),
+                        displayName = EmailDisplayName.from("TribalForce Secrets"),
                         messageId = EmailMessageId.from("<DM6PR08MB5321007CA5B0E0F01F8755BBB1202@DM6PR08MB5321.namprd08.prod.outlook.com>")
                     )
                 ),
@@ -98,6 +102,7 @@ class JakartaMailParserTest {
                         replyTo = null,
                         from = EmailAdres.from("kre@munnari.OZ.AU"),
                         returnPath = EmailAdres.from("exmh-workers-admin@spamassassin.taint.org"),
+                        displayName = EmailDisplayName.from("Robert Elz"),
                         messageId = EmailMessageId.from("<13258.1030015585@munnari.OZ.AU>")
                     )
                 ),
@@ -107,6 +112,7 @@ class JakartaMailParserTest {
                         replyTo = EmailAdres.from("zzzzteana@yahoogroups.com"),
                         from = EmailAdres.from("Stewart.Smith@ee.ed.ac.uk"),
                         returnPath = EmailAdres.from("Stewart.Smith@ee.ed.ac.uk"),
+                        displayName = EmailDisplayName.from("Stewart Smith"),
                         messageId = EmailMessageId.from("<3D6C82CB.5040109@ee.ed.ac.uk>")
                     )
                 )

@@ -5,6 +5,7 @@ import io.pieterswillens.poc.domain.email.ports.EmailParsingResult
 import io.pieterswillens.poc.domain.email.ports.ParsedEmail
 import io.pieterswillens.poc.jakarta.mail.adapter.config.JakartaMailParserConfig
 import io.pieterswillens.poc.vocabulary.EmailAdres
+import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
 import jakarta.mail.internet.InternetAddress
 import jakarta.mail.internet.MimeMessage
@@ -22,19 +23,25 @@ class JakartaMailParser(private val config: JakartaMailParserConfig): EmailParse
         }
     }
 
-    private fun MimeMessage.toParsedEmail() = ParsedEmail(
-        from = parseHeaderToEmailAdress("From")!!,
-        replyTo = parseHeaderToEmailAdress("Reply-To"),
-        returnPath = parseHeaderToEmailAdress("Return-Path"),
-        messageId = EmailMessageId.from(messageID)
-    )
+    private fun MimeMessage.toParsedEmail(): ParsedEmail {
+        val fromHeader = parseHeader("From")!!
+        return ParsedEmail(
+            from = fromHeader.toEmailAdress()!!,
+            replyTo = parseHeader("Reply-To")?.toEmailAdress(),
+            returnPath = parseHeader("Return-Path")?.toEmailAdress(),
+            displayName = fromHeader.personal?.let { EmailDisplayName.from(it) },
+            messageId = EmailMessageId.from(messageID),
+        )
+    }
 
-    private fun MimeMessage.parseHeaderToEmailAdress(header: String): EmailAdres? {
+    private fun MimeMessage.parseHeader(header: String): InternetAddress? {
       return getHeader(header, ONLY_FIRST_HEADER)
             ?.let { InternetAddress.parse(it) }
             ?.firstOrNull()
-            ?.address
-            ?.let { EmailAdres.from(it) }
+    }
+
+    private fun InternetAddress.toEmailAdress(): EmailAdres? {
+        return this.address?.let { EmailAdres.from(it) }
     }
 
     companion object {

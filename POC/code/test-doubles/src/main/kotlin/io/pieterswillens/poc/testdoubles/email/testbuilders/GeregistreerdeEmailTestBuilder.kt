@@ -4,6 +4,7 @@ import io.pieterswillens.poc.domain.email.Email
 import io.pieterswillens.poc.domain.email.EmailSnapshot
 import io.pieterswillens.poc.domain.email.EmailStatus
 import io.pieterswillens.poc.vocabulary.EmailAdres
+import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailId
 import io.pieterswillens.poc.vocabulary.EmailMessageId
 
@@ -36,6 +37,7 @@ class GeregistreerdeEmailTestBuilder private constructor(private val snapshot: E
             fromEmail = EmailAdres.noOps,
             replyToEmail = EmailAdres.noOps,
             returnPathEmail = EmailAdres.noOps,
+            displayName = EmailDisplayName.from("Pieter Swillens"),
             emailMessageId = EmailMessageId.random(),
             status = EmailStatus.Geregistreerd
         )

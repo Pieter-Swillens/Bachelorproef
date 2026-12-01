@@ -90,6 +90,7 @@ class TribuoRisicomodelTrainer(
         "A2_FROM_WIJKT_AF_VAN_RETURN_PATH" -> DetectiekenmerkId.A2_FROM_WIJKT_AF_VAN_RETURN_PATH
         "A3_REPLY_TO_AF_VAN_RETURN_PATH" -> DetectiekenmerkId.A3_REPLY_TO_AF_VAN_RETURN_PATH
         "A4_AANTAL_VERSCHILLENDE_DOMEINEN" -> DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN
+        "A5_DISPLAYNAME_WIJKT_AF_VAN_ADRES" -> DetectiekenmerkId.A5_DISPLAYNAME_WIJKT_AF_VAN_ADRES
         else -> error("Could not map $this to DetectiekenmerkId")
     }
 

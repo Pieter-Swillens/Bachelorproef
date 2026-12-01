@@ -7,6 +7,7 @@ import io.pieterswillens.poc.domain.email.ports.ParsedEmail
 import io.pieterswillens.poc.domain.email.presenter.BerekenDetectiekenmerkenDomainPresenter
 import io.pieterswillens.poc.domain.email.presenter.RegistreerEmailDomainPresenter
 import io.pieterswillens.poc.vocabulary.EmailAdres
+import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailId
 import io.pieterswillens.poc.vocabulary.EmailMessageId
 
@@ -15,6 +16,7 @@ class Email private constructor(
     val fromEmail: EmailAdres,
     val replyToEmail: EmailAdres?,
     val returnPath: EmailAdres?,
+    val displayName: EmailDisplayName?,
     val emailMessageId: EmailMessageId,
     status: EmailStatus
 ) {
@@ -50,6 +52,7 @@ class Email private constructor(
                     replyToEmail = parsedEmail.replyTo,
                     returnPath = parsedEmail.returnPath,
                     emailMessageId = parsedEmail.messageId,
+                    displayName = parsedEmail.displayName,
                     status = EmailStatus.Geregistreerd
                 )
 
@@ -63,6 +66,7 @@ class Email private constructor(
                 replyToEmail = snapshot.replyToEmail,
                 returnPath = snapshot.returnPathEmail,
                 emailMessageId = snapshot.emailMessageId,
+                displayName = snapshot.displayName,
                 status = snapshot.status
             )
         }

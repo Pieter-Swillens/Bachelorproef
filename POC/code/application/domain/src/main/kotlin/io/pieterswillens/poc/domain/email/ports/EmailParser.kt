@@ -1,6 +1,7 @@
 package io.pieterswillens.poc.domain.email.ports
 
 import io.pieterswillens.poc.vocabulary.EmailAdres
+import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
 
 fun interface EmailParser {
@@ -16,5 +17,6 @@ data class ParsedEmail(
     val from: EmailAdres,
     val replyTo: EmailAdres?,
     val returnPath: EmailAdres?,
+    val displayName: EmailDisplayName?,
     val messageId: EmailMessageId
 )

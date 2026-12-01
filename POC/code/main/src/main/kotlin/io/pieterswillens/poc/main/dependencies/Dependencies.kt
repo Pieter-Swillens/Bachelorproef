@@ -54,7 +54,8 @@ internal object Dependencies {
             FromWijktAfVanReplyTo(registreerbaarDomeinService),
             FromWijktAfVanReturnPath(registreerbaarDomeinService),
             ReplyToWijktAfVanReturnPath(registreerbaarDomeinService),
-            AantalVerschillendeDomeinen(registreerbaarDomeinService)
+            AantalVerschillendeDomeinen(registreerbaarDomeinService),
+            DisplayNameWijktAfVanAdres
         )
     )
 

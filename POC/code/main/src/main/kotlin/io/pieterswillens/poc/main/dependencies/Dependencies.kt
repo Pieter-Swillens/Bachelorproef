@@ -3,9 +3,9 @@ package io.pieterswillens.poc.main.dependencies
 import io.pieterswillens.poc.domain.EventHandler
 import io.pieterswillens.poc.domain.email.detectiekenmerken.*
 import io.pieterswillens.poc.guava.adapter.GuavaRegistreerbaarDomeinService
-import io.pieterswillens.poc.inmemory.eventpublisher.InMemoryEventPublisher
 import io.pieterswillens.poc.inmemory.storage.InMemoryDatasetRepository
 import io.pieterswillens.poc.inmemory.storage.InMemoryEmailUniquenessValidator
+import io.pieterswillens.poc.inmemory.storage.InMemoryEventPublisher
 import io.pieterswillens.poc.inmemory.storage.repository.InMemoryEmailRepository
 import io.pieterswillens.poc.inmemory.storage.repository.InMemoryGeefSamplesService
 import io.pieterswillens.poc.inmemory.storage.repository.InMemoryRisicomodelRepository

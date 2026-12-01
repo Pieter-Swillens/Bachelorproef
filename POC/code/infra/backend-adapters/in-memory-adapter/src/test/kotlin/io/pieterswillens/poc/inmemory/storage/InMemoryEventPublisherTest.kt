@@ -1,4 +1,4 @@
-package io.pieterswillens.poc.inmemory.eventpublisher
+package io.pieterswillens.poc.inmemory.storage
 
 import io.pieterswillens.poc.domain.Event
 import io.pieterswillens.poc.domain.dataset.events.DatasetGecreeerd
@@ -11,8 +11,7 @@ import io.pieterswillens.poc.vocabulary.EmailAard
 import io.pieterswillens.poc.vocabulary.EmailId
 import io.pieterswillens.poc.vocabulary.dataset.DatasetId
 import io.pieterswillens.poc.vocabulary.risicomodel.RisicomodelId
-import org.assertj.core.api.Assertions.assertThat
-import org.assertj.core.api.Assertions.assertThatCode
+import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -34,7 +33,7 @@ class InMemoryEventPublisherTest {
         @ParameterizedTest
         @ArgumentsSource(EventParams::class)
         fun `then no exception is thrown when the publisher receives an event`(event: Event) {
-            assertThatCode { eventPublisher.publish(event) }.doesNotThrowAnyException()
+            Assertions.assertThatCode { eventPublisher.publish(event) }.doesNotThrowAnyException()
         }
     }
 
@@ -49,8 +48,8 @@ class InMemoryEventPublisherTest {
         fun `then the publisher delegates the event to the registered handlers`(event: Event) {
             eventPublisher.publish(event)
 
-            assertThat(aHandler.receivedEvents).containsExactly(event)
-            assertThat(anotherHandler.receivedEvents).containsExactly(event)
+            Assertions.assertThat(aHandler.receivedEvents).containsExactly(event)
+            Assertions.assertThat(anotherHandler.receivedEvents).containsExactly(event)
         }
     }
 
@@ -64,11 +63,16 @@ class InMemoryEventPublisherTest {
             eventPublisher.publish(anEvent)
             eventPublisher.publish(anotherEvent)
 
-            assertThat(aHandler.receivedEvents).containsExactly(anEvent, anotherEvent)
+            Assertions.assertThat(aHandler.receivedEvents).containsExactly(anEvent, anotherEvent)
         }
 
-        val anEvent = EmailGeregistreerd(emailId = EmailId.createNew(), bestandsnaam = "mail.eml", aard = EmailAard.LEGITIEM)
-        val anotherEvent = EmailGeregistreerd(emailId = EmailId.createNew(), bestandsnaam = "anothermail.eml", aard = EmailAard.PHISHING)
+        val anEvent =
+            EmailGeregistreerd(emailId = EmailId.createNew(), bestandsnaam = "mail.eml", aard = EmailAard.LEGITIEM)
+        val anotherEvent = EmailGeregistreerd(
+            emailId = EmailId.createNew(),
+            bestandsnaam = "anothermail.eml",
+            aard = EmailAard.PHISHING
+        )
     }
 
     class EventParams: ArgumentsProvider {
@@ -77,7 +81,13 @@ class InMemoryEventPublisherTest {
             context: ExtensionContext
         ): Stream<out Arguments> {
             return Stream.of(
-                Arguments.of(EmailGeregistreerd(emailId = EmailId.createNew(), bestandsnaam = "mail.eml", aard = EmailAard.LEGITIEM)),
+                Arguments.of(
+                    EmailGeregistreerd(
+                        emailId = EmailId.createNew(),
+                        bestandsnaam = "mail.eml",
+                        aard = EmailAard.LEGITIEM
+                    )
+                ),
                 Arguments.of(DetectiekenmerkenBerekend(EmailId.createNew())),
                 Arguments.of(SampleOpgeslagen(EmailId.createNew())),
                 Arguments.of(DatasetGecreeerd(DatasetId.createNew())),

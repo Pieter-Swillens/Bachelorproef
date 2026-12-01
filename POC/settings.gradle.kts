@@ -23,8 +23,6 @@ include(":jakarta-mail-adapter")
 project(":jakarta-mail-adapter").projectDir = file("code/infra/backend-adapters/jakarta-mail-adapter")
 include(":tribuo-adapter")
 project(":tribuo-adapter").projectDir = file("code/infra/backend-adapters/tribuo-adapter")
-include(":in-memory-event-publisher")
-project(":in-memory-event-publisher").projectDir = file("code/infra/backend-adapters/in-memory-event-publisher")
 include(":in-memory-adapter")
 project(":in-memory-adapter").projectDir = file("code/infra/backend-adapters/in-memory-adapter")
 

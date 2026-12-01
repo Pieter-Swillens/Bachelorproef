@@ -1,4 +1,4 @@
-package io.pieterswillens.poc.inmemory.eventpublisher
+package io.pieterswillens.poc.inmemory.storage
 
 import io.pieterswillens.poc.domain.Event
 import io.pieterswillens.poc.domain.EventHandler

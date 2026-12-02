@@ -8,3 +8,6 @@ Commands:
   train       Traint een risicomodel op basis van de meest recente dataset. Het
                 verkregen risicomodel kan later gebruikt worden om emails tegen
                 af te toetsen.
+  evalueer    Evalueert het meest recente risicomodel op de evaluatieset van de
+                meest recente dataset: classificatieprestaties en kwaliteit van
+                de uitleg.

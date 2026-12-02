@@ -27,8 +27,34 @@ interface RisicomodelRepositoryTest {
         assertThat(repository.get(nonExistingRisicomodelId)).isNull()
     }
 
+    @Test
+    fun `when no risicomodel has been saved then there is no latest risicomodel`() {
+        assertThat(repository.getLatest()).isNull()
+    }
+
+    @Test
+    fun `when multiple risicomodellen have been saved then the last saved one is the latest`() {
+        repository.save(aRisicomodel)
+        repository.save(anotherRisicomodel)
+
+        assertThat(repository.getLatest()).isEqualTo(anotherRisicomodel)
+    }
+
     private companion object {
         private val risicomodelId = RisicomodelId.createNew()
+
+        private val anotherRisicomodel = Risicomodel.fromSnapshot(
+            RisicomodelSnapshot(
+                risicomodelId = RisicomodelId.createNew(),
+                standardisatieParameters = emptyMap(),
+                detectiekenmerkGewichten = emptyMap(),
+                modelArtefact = ModelArtefact("".toByteArray()),
+                hyperParameters = HyperParameters(
+                    gebruikteCost = 0.1,
+                    crossValidatieResultaten = emptyList()
+                )
+            )
+        )
 
         private val aRisicomodel = Risicomodel.fromSnapshot(
             RisicomodelSnapshot(

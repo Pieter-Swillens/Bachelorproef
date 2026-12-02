@@ -10,11 +10,13 @@ import io.pieterswillens.poc.inmemory.storage.repository.InMemoryEmailRepository
 import io.pieterswillens.poc.inmemory.storage.repository.InMemoryGeefSamplesService
 import io.pieterswillens.poc.inmemory.storage.repository.InMemoryRisicomodelRepository
 import io.pieterswillens.poc.inmemory.storage.repository.InMemorySampleRepository
+import io.pieterswillens.poc.inmemory.storage.service.InMemoryGeefEvaluatieDatasetService
 import io.pieterswillens.poc.inmemory.storage.service.InMemoryGeefTrainingsDatasetService
 import io.pieterswillens.poc.jakarta.mail.adapter.JakartaMailParser
 import io.pieterswillens.poc.jakarta.mail.adapter.config.JakartaMailParserConfig
 import io.pieterswillens.poc.tribuo.adapter.TribuoLogisticRegressionTrainerFactory
 import io.pieterswillens.poc.tribuo.adapter.TribuoRisicomodelTrainer
+import io.pieterswillens.poc.tribuo.adapter.TribuoRisicoscoreCalculator
 import io.pieterswillens.poc.tribuo.adapter.config.TribuoConfigProperties
 import io.pieterswillens.poc.use.cases.dataset.CreeerDatasetUseCase
 import io.pieterswillens.poc.use.cases.dataset.SlaSampleOpUseCase
@@ -22,6 +24,7 @@ import io.pieterswillens.poc.use.cases.email.BerekenDetectiekenmerkenUseCase
 import io.pieterswillens.poc.use.cases.email.RegistreerEmailUseCase
 import io.pieterswillens.poc.use.cases.event.handlers.DatasetEventHandler
 import io.pieterswillens.poc.use.cases.event.handlers.EmailEventHandler
+import io.pieterswillens.poc.use.cases.risicomodel.EvalueerRisicomodelUseCase
 import io.pieterswillens.poc.use.cases.risicomodel.TrainRisicoModelUseCase
 
 internal object Dependencies {
@@ -46,7 +49,9 @@ internal object Dependencies {
     private val registreerbaarDomeinService = GuavaRegistreerbaarDomeinService()
     internal val geefSamplesService = InMemoryGeefSamplesService(sampleRepository)
     private val geefTrainingsDatasetService = InMemoryGeefTrainingsDatasetService(datasetRepository, emailRepository)
+    private val geefEvaluatieDatasetService = InMemoryGeefEvaluatieDatasetService(datasetRepository, emailRepository)
     private val risicomodelTrainer = TribuoRisicomodelTrainer(tribuoConfigProperties, tribuoTrainerFactory)
+    private val risicoscoreCalculator = TribuoRisicoscoreCalculator()
 
     /* --- REGISTRIES --- */
     internal val detectiekenmerkenRegistry = DetectiekenmerkenRegistry(
@@ -65,6 +70,7 @@ internal object Dependencies {
     private val slaSampleOpUseCase = SlaSampleOpUseCase(sampleRepository, eventPublisher)
     internal val creeerDataset = CreeerDatasetUseCase(geefSamplesService, datasetRepository, eventPublisher)
     internal val trainRisicomodel = TrainRisicoModelUseCase(risicomodelTrainer, risicomodelRepository, geefTrainingsDatasetService, eventPublisher)
+    internal val evalueerRisicomodel = EvalueerRisicomodelUseCase(risicomodelRepository, geefEvaluatieDatasetService, risicoscoreCalculator)
 
     init {
         eventHandlers.add(EmailEventHandler(berekenDetectiekenmerkenUseCase))

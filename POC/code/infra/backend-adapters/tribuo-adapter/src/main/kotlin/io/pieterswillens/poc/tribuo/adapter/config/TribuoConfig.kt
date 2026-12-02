@@ -1,8 +1,10 @@
 package io.pieterswillens.poc.tribuo.adapter.config
 
 import io.pieterswillens.poc.domain.risicomodel.RisicomodelTrainer
+import io.pieterswillens.poc.domain.risicomodel.RisicoscoreCalculator
 import io.pieterswillens.poc.tribuo.adapter.TribuoLogisticRegressionTrainerFactory
 import io.pieterswillens.poc.tribuo.adapter.TribuoRisicomodelTrainer
+import io.pieterswillens.poc.tribuo.adapter.TribuoRisicoscoreCalculator
 
 class TribuoConfig(private val tribuoConfigProperties: TribuoConfigProperties) {
 
@@ -12,6 +14,8 @@ class TribuoConfig(private val tribuoConfigProperties: TribuoConfigProperties) {
             TribuoLogisticRegressionTrainerFactory(tribuoConfigProperties)
         )
     }
+
+    fun tribuoRisicoscoreCalculator(): RisicoscoreCalculator = TribuoRisicoscoreCalculator()
 }
 
 data class TribuoConfigProperties(

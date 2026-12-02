@@ -2,6 +2,7 @@ package io.pieterswillens.poc.main
 
 import io.pieterswillens.poc.acceptance.tests.DatasetTest
 import io.pieterswillens.poc.acceptance.tests.EmailTest
+import io.pieterswillens.poc.acceptance.tests.RisicomodelEvaluatieTest
 import io.pieterswillens.poc.acceptance.tests.RisicomodelTest
 import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId
 import io.pieterswillens.poc.main.dependencies.Dependencies
@@ -12,7 +13,7 @@ import org.junit.jupiter.api.Test
 
 @SystemTest
 @DisplayName("When testing for correct wiring")
-class DependenciesTest: EmailTest, DatasetTest, RisicomodelTest {
+class DependenciesTest: EmailTest, DatasetTest, RisicomodelTest, RisicomodelEvaluatieTest {
     override val context = ProductionApplicationContext()
     override val emailInput = javaClass.getResourceAsStream("/mail.eml")!!.readBytes()
 

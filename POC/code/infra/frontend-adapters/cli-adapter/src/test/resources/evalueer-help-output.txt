@@ -1,0 +1,7 @@
+Usage: poc evalueer [-hV] [-s=<seed>]
+Evalueert het meest recente risicomodel op de evaluatieset van de meest recente
+dataset: classificatieprestaties en kwaliteit van de uitleg.
+  -h, --help          Show this help message and exit.
+  -s, --seed=<seed>   Seed voor de willekeurige steekproef waarmee de uitleg
+                        gecontroleerd wordt, voor reproduceerbare resultaten.
+  -V, --version       Print version information and exit.

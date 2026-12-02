@@ -15,4 +15,12 @@ class MockRisicomodelRepository: RisicomodelRepository {
         return storedItems[id]
     }
 
+    override fun getLatest(): Risicomodel? {
+        return storedItems.values.lastOrNull()
+    }
+
+    fun clear() {
+        this.storedItems.clear()
+    }
+
 }

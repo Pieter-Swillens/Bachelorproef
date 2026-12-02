@@ -2,10 +2,12 @@ package io.pieterswillens.poc.acceptance.tests.config
 
 import io.pieterswillens.poc.acceptance.tests.ApplicationContext
 import io.pieterswillens.poc.api.CreeerDataset
+import io.pieterswillens.poc.api.EvalueerRisicomodel
 import io.pieterswillens.poc.api.RegistreerEmail
 import io.pieterswillens.poc.api.TrainRisicomodel
 import io.pieterswillens.poc.testdoubles.MockEventPublisher
 import io.pieterswillens.poc.testdoubles.dataset.MockDatasetRepository
+import io.pieterswillens.poc.testdoubles.dataset.MockGeefEvaluatieDatasetService
 import io.pieterswillens.poc.testdoubles.dataset.MockGeefTrainingsDatasetService
 import io.pieterswillens.poc.testdoubles.dataset.MockSampleRepository
 import io.pieterswillens.poc.testdoubles.email.MockDetectiekenmerken
@@ -13,12 +15,14 @@ import io.pieterswillens.poc.testdoubles.email.MockEmailRepository
 import io.pieterswillens.poc.testdoubles.email.StubbedEmailParser
 import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicomodelRepository
 import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicomodelTrainer
+import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicoscoreCalculator
 import io.pieterswillens.poc.use.cases.dataset.CreeerDatasetUseCase
 import io.pieterswillens.poc.use.cases.dataset.SlaSampleOpUseCase
 import io.pieterswillens.poc.use.cases.email.BerekenDetectiekenmerkenUseCase
 import io.pieterswillens.poc.use.cases.email.RegistreerEmailUseCase
 import io.pieterswillens.poc.use.cases.event.handlers.DatasetEventHandler
 import io.pieterswillens.poc.use.cases.event.handlers.EmailEventHandler
+import io.pieterswillens.poc.use.cases.risicomodel.EvalueerRisicomodelUseCase
 import io.pieterswillens.poc.use.cases.risicomodel.TrainRisicoModelUseCase
 
 class BlackboxApplicationContext: ApplicationContext {
@@ -35,7 +39,9 @@ class BlackboxApplicationContext: ApplicationContext {
     private val emailParser = StubbedEmailParser()
     private val geefSamplesService = sampleRepository
     private val geefTrainingsDatasetService = MockGeefTrainingsDatasetService(datasetRepository)
+    private val geefEvaluatieDatasetService = MockGeefEvaluatieDatasetService(datasetRepository)
     private val risicoModelTrainer = MockRisicomodelTrainer()
+    private val risicoscoreCalculator = MockRisicoscoreCalculator()
 
     /* --- REGISTRIES --- */
     private val detectiekenmerken = MockDetectiekenmerken()
@@ -45,12 +51,8 @@ class BlackboxApplicationContext: ApplicationContext {
     private val berekenDetectiekenmerkenUseCase = BerekenDetectiekenmerkenUseCase(detectiekenmerken, emailRepository, eventPublisher)
     private val slaSampleOpUseCase = SlaSampleOpUseCase(sampleRepository, eventPublisher)
     override val creeerDataset: CreeerDataset = CreeerDatasetUseCase(geefSamplesService, datasetRepository, eventPublisher)
-    override val trainRisicomodel: TrainRisicomodel = TrainRisicoModelUseCase(
-        risicoModelTrainer,
-        risicomodelRepository,
-        geefTrainingsDatasetService,
-        eventPublisher
-    )
+    override val trainRisicomodel: TrainRisicomodel = TrainRisicoModelUseCase(risicoModelTrainer, risicomodelRepository, geefTrainingsDatasetService, eventPublisher)
+    override val evalueerRisicomodel: EvalueerRisicomodel = EvalueerRisicomodelUseCase(risicomodelRepository, geefEvaluatieDatasetService, risicoscoreCalculator)
 
     init {
         eventPublisher.subscribe(EmailEventHandler(berekenDetectiekenmerkenUseCase))
@@ -61,6 +63,7 @@ class BlackboxApplicationContext: ApplicationContext {
         emailRepository.clear()
         sampleRepository.clear()
         datasetRepository.clear()
+        risicomodelRepository.clear()
     }
 
     companion object {

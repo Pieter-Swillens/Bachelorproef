@@ -1,10 +1,7 @@
 package io.pieterswillens.poc.acceptance.tests.config
 
 import io.pieterswillens.poc.acceptance.tests.ApplicationContext
-import io.pieterswillens.poc.api.CreeerDataset
-import io.pieterswillens.poc.api.EvalueerRisicomodel
-import io.pieterswillens.poc.api.RegistreerEmail
-import io.pieterswillens.poc.api.TrainRisicomodel
+import io.pieterswillens.poc.api.*
 import io.pieterswillens.poc.testdoubles.MockEventPublisher
 import io.pieterswillens.poc.testdoubles.dataset.MockDatasetRepository
 import io.pieterswillens.poc.testdoubles.dataset.MockGeefEvaluatieDatasetService
@@ -18,6 +15,7 @@ import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicomodelTrainer
 import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicoscoreCalculator
 import io.pieterswillens.poc.use.cases.dataset.CreeerDatasetUseCase
 import io.pieterswillens.poc.use.cases.dataset.SlaSampleOpUseCase
+import io.pieterswillens.poc.use.cases.email.BeoordeelEmailUseCase
 import io.pieterswillens.poc.use.cases.email.BerekenDetectiekenmerkenUseCase
 import io.pieterswillens.poc.use.cases.email.RegistreerEmailUseCase
 import io.pieterswillens.poc.use.cases.event.handlers.DatasetEventHandler
@@ -53,6 +51,7 @@ class BlackboxApplicationContext: ApplicationContext {
     override val creeerDataset: CreeerDataset = CreeerDatasetUseCase(geefSamplesService, datasetRepository, eventPublisher)
     override val trainRisicomodel: TrainRisicomodel = TrainRisicoModelUseCase(risicoModelTrainer, risicomodelRepository, geefTrainingsDatasetService, eventPublisher)
     override val evalueerRisicomodel: EvalueerRisicomodel = EvalueerRisicomodelUseCase(risicomodelRepository, geefEvaluatieDatasetService, risicoscoreCalculator)
+    override val beoordeelEmail: BeoordeelEmail = BeoordeelEmailUseCase(emailParser, detectiekenmerken, risicomodelRepository, risicoscoreCalculator)
 
     init {
         eventPublisher.subscribe(EmailEventHandler(berekenDetectiekenmerkenUseCase))

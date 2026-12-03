@@ -1,0 +1,6 @@
+Usage: poc beoordeel [-hV] <pad>
+Beoordeelt een e-mail en geeft de risicoscore met uitleg terug. De e-mail wordt
+niet bewaard.
+      <pad>       Pad naar het .eml-bestand dat beoordeeld moet worden
+  -h, --help      Show this help message and exit.
+  -V, --version   Print version information and exit.

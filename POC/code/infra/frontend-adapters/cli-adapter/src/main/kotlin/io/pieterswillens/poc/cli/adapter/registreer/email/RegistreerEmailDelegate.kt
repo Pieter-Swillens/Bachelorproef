@@ -3,6 +3,7 @@ package io.pieterswillens.poc.cli.adapter.registreer.email
 import io.pieterswillens.poc.api.RegistreerEmail
 import io.pieterswillens.poc.api.RegistreerEmailInput
 import io.pieterswillens.poc.cli.adapter.ExitCode
+import io.pieterswillens.poc.cli.adapter.OndersteundeEmailBestanden.wordtOndersteund
 import io.pieterswillens.poc.vocabulary.EmailAard
 import picocli.CommandLine
 import picocli.CommandLine.ParameterException
@@ -19,7 +20,7 @@ class RegistreerEmailDelegate(
         return when {
             path.isRegularFile() && bulk -> throw ParameterException(commandLine, "Om meerdere bestanden te imperteren verwijs je naar een geldige folder.")
             path.isDirectory() && !bulk -> throw ParameterException(commandLine, "Om meerdere bestanden te imperteren gebruik je het --bulk argument en verwijs je naar een folder.")
-            path.isRegularFile() && path.extension !in ONDERSTEUNDE_EXTENSIES -> throw ParameterException(commandLine, "${path.extension} wordt niet ondersteund.")
+            path.isRegularFile() && !path.wordtOndersteund() -> throw ParameterException(commandLine, "${path.extension} wordt niet ondersteund.")
             path.isRegularFile() -> registreerFile(path)
             path.isDirectory() -> registerDirectory()
             else -> throw ParameterException(commandLine, "Pad kon niet geresolved worden: $path")
@@ -28,7 +29,7 @@ class RegistreerEmailDelegate(
 
     private fun registerDirectory(): Int {
         val bestanden = path.walk()
-            .filter { it.extension in ONDERSTEUNDE_EXTENSIES }
+            .filter { it.wordtOndersteund() }
             .sorted()
             .toList()
 
@@ -75,10 +76,5 @@ class RegistreerEmailDelegate(
         } else {
             ExitCode.MISLUKT
         }
-    }
-
-    companion object {
-        // TODO: temp filtering - should be moved to domain
-        private val ONDERSTEUNDE_EXTENSIES = listOf("eml", "txt")
     }
 }

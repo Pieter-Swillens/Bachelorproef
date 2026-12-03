@@ -1,6 +1,7 @@
 package io.pieterswillens.poc.main
 
 import io.pieterswillens.poc.cli.adapter.CliApplication
+import io.pieterswillens.poc.cli.adapter.beoordeel.email.BeoordeelEmailCliCommand
 import io.pieterswillens.poc.cli.adapter.creeer.dataset.CreeerDatasetCliCommand
 import io.pieterswillens.poc.cli.adapter.evalueer.risicomodel.EvalueerRisicomodelCliCommand
 import io.pieterswillens.poc.cli.adapter.registreer.email.RegistreerEmailCliCommand
@@ -14,7 +15,8 @@ fun main(args: Array<String>) {
         RegistreerEmailCliCommand(Dependencies.registreerEmail),
         CreeerDatasetCliCommand(Dependencies.creeerDataset),
         TrainRisicomodelCliCommand(Dependencies.trainRisicomodel),
-        EvalueerRisicomodelCliCommand(Dependencies.evalueerRisicomodel)
+        EvalueerRisicomodelCliCommand(Dependencies.evalueerRisicomodel),
+        BeoordeelEmailCliCommand(Dependencies.beoordeelEmail)
     )
 
     val cli = CliApplication(commands = cliCommands)

@@ -59,6 +59,16 @@ class Email private constructor(
             }
         }
 
+        fun voorBeoordeling(parsedEmail: ParsedEmail) = Email(
+            emailId = EmailId.createNew(),
+            fromEmail = parsedEmail.from,
+            replyToEmail = parsedEmail.replyTo,
+            returnPath = parsedEmail.returnPath,
+            emailMessageId = parsedEmail.messageId,
+            displayName = parsedEmail.displayName,
+            status = EmailStatus.TerBeoordeling
+        )
+
         fun fromSnapshot(snapshot: EmailSnapshot): Email {
             return Email(
                 emailId = snapshot.emailId,

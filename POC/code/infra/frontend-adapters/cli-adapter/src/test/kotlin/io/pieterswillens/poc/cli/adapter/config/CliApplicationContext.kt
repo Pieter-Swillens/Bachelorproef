@@ -1,6 +1,7 @@
 package io.pieterswillens.poc.cli.adapter.config
 
 import io.pieterswillens.poc.cli.adapter.CliApplication
+import io.pieterswillens.poc.cli.adapter.beoordeel.email.BeoordeelEmailCliCommand
 import io.pieterswillens.poc.cli.adapter.creeer.dataset.CreeerDatasetCliCommand
 import io.pieterswillens.poc.cli.adapter.evalueer.risicomodel.EvalueerRisicomodelCliCommand
 import io.pieterswillens.poc.cli.adapter.mocks.*
@@ -14,12 +15,14 @@ class CliApplicationContext {
     val creeerDataset = MockCreeerDataset()
     val trainRisicomodel = MockTrainRisicomodel()
     val evalueerRisicomodel = MockEvalueerRisicomodel()
+    val beoordeelEmail = MockBeoordeelEmail()
 
     private val mockApplicationApis = listOf<MockApplicationApi<*>>(
         registreerEmail,
         creeerDataset,
         trainRisicomodel,
-        evalueerRisicomodel
+        evalueerRisicomodel,
+        beoordeelEmail
     )
 
     fun cliApplication(out: PrintStream, err: PrintStream) = CliApplication(
@@ -27,7 +30,8 @@ class CliApplicationContext {
             RegistreerEmailCliCommand(registreerEmail),
             CreeerDatasetCliCommand(creeerDataset),
             TrainRisicomodelCliCommand(trainRisicomodel),
-            EvalueerRisicomodelCliCommand(evalueerRisicomodel)
+            EvalueerRisicomodelCliCommand(evalueerRisicomodel),
+            BeoordeelEmailCliCommand(beoordeelEmail)
         ),
         out = out,
         err = err,

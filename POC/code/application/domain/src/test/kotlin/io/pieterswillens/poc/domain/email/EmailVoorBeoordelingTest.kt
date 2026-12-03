@@ -1,0 +1,39 @@
+package io.pieterswillens.poc.domain.email
+
+import io.pieterswillens.poc.domain.email.ports.ParsedEmail
+import io.pieterswillens.poc.vocabulary.EmailAdres
+import io.pieterswillens.poc.vocabulary.EmailDisplayName
+import io.pieterswillens.poc.vocabulary.EmailMessageId
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
+
+@DisplayName("Given an email that is only offered for beoordeling")
+class EmailVoorBeoordelingTest {
+
+    private val parsedEmail = ParsedEmail(
+        from = EmailAdres.from("afzender@bedrijf.be"),
+        replyTo = EmailAdres.from("antwoord@ander.be"),
+        returnPath = null,
+        displayName = EmailDisplayName.from("Afzender"),
+        messageId = EmailMessageId.random()
+    )
+
+    @Test
+    fun `when an email is created for beoordeling then it takes over the data of the parsed email`() {
+        val email = Email.voorBeoordeling(parsedEmail)
+
+        assertThat(email.fromEmail).isEqualTo(parsedEmail.from)
+        assertThat(email.replyToEmail).isEqualTo(parsedEmail.replyTo)
+        assertThat(email.returnPath).isNull()
+        assertThat(email.displayName).isEqualTo(parsedEmail.displayName)
+        assertThat(email.emailMessageId).isEqualTo(parsedEmail.messageId)
+    }
+
+    @Test
+    fun `when an email is created for beoordeling then it is not marked as geregistreerd`() {
+        val email = Email.voorBeoordeling(parsedEmail)
+
+        assertThat(email.status).isEqualTo(EmailStatus.TerBeoordeling)
+    }
+}

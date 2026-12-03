@@ -20,6 +20,7 @@ import io.pieterswillens.poc.tribuo.adapter.TribuoRisicoscoreCalculator
 import io.pieterswillens.poc.tribuo.adapter.config.TribuoConfigProperties
 import io.pieterswillens.poc.use.cases.dataset.CreeerDatasetUseCase
 import io.pieterswillens.poc.use.cases.dataset.SlaSampleOpUseCase
+import io.pieterswillens.poc.use.cases.email.BeoordeelEmailUseCase
 import io.pieterswillens.poc.use.cases.email.BerekenDetectiekenmerkenUseCase
 import io.pieterswillens.poc.use.cases.email.RegistreerEmailUseCase
 import io.pieterswillens.poc.use.cases.event.handlers.DatasetEventHandler
@@ -71,6 +72,7 @@ internal object Dependencies {
     internal val creeerDataset = CreeerDatasetUseCase(geefSamplesService, datasetRepository, eventPublisher)
     internal val trainRisicomodel = TrainRisicoModelUseCase(risicomodelTrainer, risicomodelRepository, geefTrainingsDatasetService, eventPublisher)
     internal val evalueerRisicomodel = EvalueerRisicomodelUseCase(risicomodelRepository, geefEvaluatieDatasetService, risicoscoreCalculator)
+    internal val beoordeelEmail = BeoordeelEmailUseCase(emailParser, detectiekenmerkenRegistry, risicomodelRepository, risicoscoreCalculator)
 
     init {
         eventHandlers.add(EmailEventHandler(berekenDetectiekenmerkenUseCase))

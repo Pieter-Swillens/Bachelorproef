@@ -13,4 +13,5 @@ class ProductionApplicationContext: ApplicationContext {
     override val creeerDataset = Dependencies.creeerDataset
     override val trainRisicomodel = Dependencies.trainRisicomodel
     override val evalueerRisicomodel = Dependencies.evalueerRisicomodel
+    override val beoordeelEmail = Dependencies.beoordeelEmail
 }

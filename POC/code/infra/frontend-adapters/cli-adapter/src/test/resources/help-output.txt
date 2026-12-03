@@ -11,3 +11,5 @@ Commands:
   evalueer    Evalueert het meest recente risicomodel op de evaluatieset van de
                 meest recente dataset: classificatieprestaties en kwaliteit van
                 de uitleg.
+  beoordeel   Beoordeelt een e-mail en geeft de risicoscore met uitleg terug.
+                De e-mail wordt niet bewaard.

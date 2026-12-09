@@ -3,18 +3,57 @@
 
 Dit hoofdstuk beschrijft hoe het proof of concept wordt geëvalueerd. Eerst komt de evaluatie van de classificatieprestaties aan bod, daarna die van de uitleg. De evaluatie toetst de succescriteria uit de onderzoeksdoelstelling (sectie~\ref{sec:onderzoeksdoelstelling}) en de requirements uit sectie~\ref{sec:requirements}.
 
-section{Classificatieprestaties}%
+\section{Classificatieprestaties}
 \label{sec:evaluatie-classificatie}
 
-Om de classificatieprestaties van het algoritme te evalueren, wordt gebruikgemaakt van de testset die tijdens de voorbereiding van de data werd afgesplitst (Hoofdstuk~\ref{ch:data}). De resultaten van het model worden gerapporteerd aan de hand van de metrieken uit sectie~\ref{subsec:evaluatiemetrieken}, met de false-positive-rate (\emph{FPR}) als de belangrijkste, conform R1 uit sectie~\ref{sec:requirements}. Deze metriek geeft immers aan hoe vaak het algoritme een legitieme e-mail ten onrechte als phishing aanduidt.
+Om de classificatieprestaties van het algoritme te evalueren, wordt gebruikgemaakt van de testset die tijdens de voorbereiding van de data werd afgesplitst (Hoofdstuk~\ref{ch:data}). Het model beoordeelt elke e-mail uit de testset en duidt ze als phishing aan wanneer de risicoscore minstens 0,5 bedraagt (sectie~\ref{subsec:afstellen}). Door de voorspelling te vergelijken met het werkelijke label ontstaat een \emph{confusionmatrix}, met phishing als positieve klasse.
 
-Zoals besproken in sectie~\ref{subsec:uitleg-voor-gebruikers}, besteden gebruikers steeds minder aandacht aan waarschuwingen die ze herhaaldelijk te zien krijgen \autocite{Anderson2015}. Een hoge \emph{FPR} brengt dan ook het risico mee dat gebruikers aan de waarschuwingen van het algoritme wennen, waardoor dit onderzoek zijn doel mist.
+Hieruit worden de metrieken uit sectie~\ref{subsec:evaluatiemetrieken} berekend (Codefragment~\ref{code:metrieken}), met de false-positive-rate (\emph{FPR}) als belangrijkste metriek, conform R1 uit sectie~\ref{sec:requirements}. Deze metriek geeft immers aan hoe vaak het algoritme een legitieme e-mail ten onrechte als phishing aanduidt.
+
+\begin{listing}
+  \begin{minted}{kotlin}
+    private fun ratio(teller: Int, noemer: Int): Double? = if (noemer == 0) null else teller.toDouble() / noemer
+
+    val fpr: Double? get() = ratio(falsePositives, falsePositives + trueNegatives)
+    val recall: Double? get() = ratio(truePositives, truePositives + falseNegatives)
+    val precision: Double? get() = ratio(truePositives, truePositives + falsePositives)
+  \end{minted}
+  \caption[Metrieken van de confusionmatrix]{Berekening van de FPR, recall en precision (ingekort).}
+  \label{code:metrieken}
+\end{listing}
+
+Zoals besproken in sectie~\ref{subsec:uitleg-voor-gebruikers}, besteden gebruikers steeds minder aandacht aan waarschuwingen die ze herhaaldelijk te zien krijgen \autocite{Anderson2015}. Een hoge \emph{FPR} brengt dan ook het risico mee dat gebruikers aan de waarschuwingen van het algoritme wennen, waardoor dit onderzoek zijn doel zou missen.
 
 \section{Kwaliteit van de uitleg}%
 \label{sec:evaluatie-uitleg}
 
 Naast de classificatieprestaties wordt nagegaan of de uitleg voldoet aan de uitgangspunten \emph{waarheidsgetrouw} en \emph{controleerbaar} uit sectie~\ref{sec:uitgangspunten-uitleg}. Daarmee worden requirement R2 en het waarheidsgetrouwe deel van requirement R4 uit sectie~\ref{sec:requirements} getoetst.
 
-Om dit te rapporteren, wordt op een willekeurige steekproef van 50 e-mails uit de testset nagegaan of elk kenmerk dat bijdraagt tot de risicoscore effectief in de e-mail wordt vastgesteld en verwijst naar concreet bewijs in het oorspronkelijke bericht. De uitleg voldoet aan beide uitgangspunten wanneer dit voor alle bijdragende kenmerken in alle e-mails uit de steekproef het geval is.
+Hiervoor wordt met een vaste seed een willekeurige steekproef van 50 e-mails uit de testset getrokken (Codefragment~\ref{code:steekproef}). Voor elk kenmerk dat bijdraagt tot de risicoscore, wordt automatisch gecontroleerd of het kenmerk effectief in de e-mail werd vastgesteld (waarheidsgetrouw) en of het resultaat een concreet bewijs bevat (controleerbaar) (Codefragment~\ref{code:uitlegtekortkoming}). Dat bewijs is een tekst die de extractor opbouwt uit de effectieve waarden in de e-mail. De uitleg voldoet aan beide uitgangspunten wanneer dit voor alle bijdragende kenmerken in alle e-mails uit de steekproef het geval is. De controle toetst dus dat het bewijs aanwezig en afkomstig uit de e-mail is, niet of een gebruiker het ook begrijpt.
+
+\begin{listing}
+  \begin{minted}{kotlin}
+    beoordelingen.entries
+        .sortedBy { it.key.bestandsnaam }
+        .shuffled(Random(seed.value))
+        .take(MAXIMALE_STEEKPROEF)
+  \end{minted}
+  \caption[Trekking van de steekproef]{Reproduceerbare steekproef van maximaal 50 e-mails.}
+  \label{code:steekproef}
+\end{listing}
+
+\begin{listing}
+  \begin{minted}{kotlin}
+    fun uitlegTekortkoming(): UitlegTekortkomingReden? = when (resultaat) {
+        is ExtractieResult.Afwijkend ->
+            if (resultaat.bewijs.isBlank()) UitlegTekortkomingReden.GEEN_CONCREET_BEWIJS else null
+        is ExtractieResult.Gemeten -> UitlegTekortkomingReden.GEEN_CONCREET_BEWIJS
+        ExtractieResult.NietAfwijkend, ExtractieResult.NietBepaalbaar ->
+            UitlegTekortkomingReden.KENMERK_NIET_VASTGESTELD
+    }
+  \end{minted}
+  \caption[Controle van de uitleg]{Bepaling van een tekortkoming voor een bijdragend kenmerk.}
+  \label{code:uitlegtekortkoming}
+\end{listing}
 
 De uitgangspunten \emph{suggestief} en \emph{toegankelijk} betreffen daarentegen de formulering van de uitleg en kunnen enkel via gebruikers worden getoetst. Dit valt buiten de scope van dit onderzoek, waardoor requirement R3 en het suggestieve deel van requirement R4 niet worden getoetst.

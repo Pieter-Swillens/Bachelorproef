@@ -21,23 +21,99 @@ De geselecteerde partities van het SpamAssassin Public Corpus worden samengebrac
 
 Tijdens deze consolidatie wordt voor elk bericht gecontroleerd of de MD5-checksum van het tekstbestand overeenkomt met de checksum in het bijbehorende JSON-bestand. Eén bericht uit \emph{hard\_ham\_1} vertoonde een afwijkende checksum en wordt daarom niet opgenomen, aangezien de integriteit ervan niet kan worden aangetoond. De resulterende dataset bevat 4149 legitieme e-mails: 2500 uit \emph{easy\_ham\_1}, 1400 uit \emph{easy\_ham\_2} en 249 uit \emph{hard\_ham\_1}.
 
-Omdat de identificatienummers enkel binnen een partitie uniek zijn, krijgt elk bestand de naam van zijn oorspronkelijke partitie als prefix, bijvoorbeeld \texttt{easy-ham-1\_00001.txt}.
+Omdat de identificatienummers enkel binnen een partitie uniek zijn, krijgt elk bestand de naam van zijn oorspronkelijke partitie als prefix, bijvoorbeeld \emph{easy-ham-1\_00001.txt}.
 
-Tot slot genereert het script een bestand \texttt{manifest.jsonl} met één JSON-object per bericht. Dit bevat onder meer de bestandsnaam, de partitie, een label en de checksum. Deze data wordt gegenereerd om de herkomst van de data bij te houden.
+Tot slot genereert het script een bestand \emph{manifest.jsonl} met één JSON-object per bericht. Dit bevat onder meer de bestandsnaam, de partitie, een label en de checksum. Deze data wordt gegenereerd om de herkomst van de data bij te houden.
 
 
 \section{Voorbereiding}%
 \label{sec:voorbereiding}
 
-Na de eventuele consolidatie van de bronbestanden wordt elke e-mail ingelezen en omgezet naar een verwerkbare vorm. Indien nodig, worden headers met \emph{encoded-words} of een base64-gecodeerde body eerst gedecodeerd.
+\subsection{Inlezen van de e-mails uit de dataset}%
+\label{subsec:inlezen}
 
-Vervolgens wordt de dataset opgesplitst in een trainingsset van 70\% en een testset van 30\%. Hierbij blijft de verhouding tussen phishingmails en legitieme e-mails in beide sets behouden. Een vaste seed zorgt ervoor dat de opsplitsing bij herhaaldelijke uitvoering reproduceerbaar is.
+Na de eventuele consolidatie van de bronbestanden wordt elke e-mail ingelezen en omgezet naar een verwerkbare vorm. Indien nodig, worden headers met \emph{encoded-words} of een base64-gecodeerde body eerst gedecodeerd. 
 
-Vervolgens worden de kenmerken uit elk bericht berekend en opgeslagen, samen met de indeling van de berichten in trainings- en testset. Hierdoor hoeven de berichten niet bij elke trainingsronde opnieuw te worden verwerkt en worden alle modelconfiguraties op dezelfde gegevens getraind.
+Een e-mail waarvan de headers niet kunnen worden ingelezen, wordt niet opgenomen. Een e-mail met een \emph{Message-ID} die al geregistreerd is, wordt eveneens niet opnieuw opgenomen. Zo wordt gegarandeerd dat elke e-mail maar één keer voorkomt.
 
-De parameters van het model, waaronder de beslissingsdrempel, worden afgesteld via \emph{cross-validation} op de trainingsset. Hierbij wordt de trainingsset in gelijke deelsets opgesplitst en wordt het model telkens getraind op alle deelsets behalve één. Op de afgezonderde deelset worden de resultaten vervolgens gevalideerd.
+\subsection{Berekening van de kenmerken}%
+\label{subsec:berekening-kenmerken}
 
-De drempel is de score vanaf waar een e-mail als phishing wordt aangeduid. Ze wordt zo gekozen dat de FPR in de validatiedeelsets het streefdoel van 3\% niet overschrijdt (sectie~\ref{sec:requirements}, R1). De testset wordt pas daarna gebruikt, uitsluitend om het eindresultaat te rapporteren.
+Bij het registreren van een e-mail worden de detectiekenmerken uit het bericht meteen berekend (Hoofdstuk~\ref{ch:kenmerkextractie}) en samen met de e-mail bewaard. Hierdoor hoeven de kenmerken niet bij elke trainingsronde opnieuw te worden berekend en worden alle modelconfiguraties op dezelfde gegevens getraind.
+
+\subsection{Opsplitsing in trainings- en testset}%
+\label{subsec:opsplitsing}
+
+Vervolgens wordt de dataset opgesplitst in een trainingsset van 70\% en een testset van 30\%. De opsplitsing gebeurt per klasse, zodat de verhouding tussen phishingmails en legitieme e-mails in beide sets behouden blijft (Codefragment~\ref{code:split}). Een vaste seed in combinatie met een deterministische sortering, in dit geval op bestandsnaam, zorgt ervoor dat de opsplitsing bij herhaaldelijke uitvoering gelijk blijft.
+
+\begin{listing}
+  \begin{minted}{kotlin}
+    val TRAINING_SET_RATIO = 0.7
+    val random = Random(seed.value)
+    for (emailAard in EmailAard.entries) {
+        val geseedeSamples = samplesPerAard[emailAard].orEmpty()
+            .sortedBy { it.bestandsnaam }
+            .shuffled(random)
+
+        val grens = (geseedeSamples.count() * TRAINING_SET_RATIO).roundToInt()
+        trainingSet += geseedeSamples.take(grens)
+        testSet += geseedeSamples.drop(grens)
+    }
+  \end{minted}
+  \caption[Gestratificeerde opsplitsing]{Opsplitsing per klasse met een vaste seed.}
+  \label{code:split}
+\end{listing}
+
+\subsection{Standaardisatie van de kenmerken}%
+\label{subsec:standaardisatie}
+
+Omdat de kenmerken een verschillende schaal hebben, worden de kenmerkwaarden gestandaardiseerd tot z-scores. Sommige kenmerken zijn binair (0 of 1), andere zijn tellingen of lengtes die veel grotere waarden aannemen. Zonder standaardisatie zouden die laatste het model sterker beïnvloeden louter door hun schaal. 
+
+Na standaardisatie heeft elk kenmerk gemiddelde 0 en standaardafwijking 1, zodat de kenmerken onderling vergelijkbaar zijn. Zo krijgt een  kenmerk dat niet bepaald kan worden, na standaardisatie de waarde 0. Dat komt overeen met het gemiddelde van de trainingsset, waardoor zo'n kenmerk de score van het model niet verhoogt of verlaagt.
+
+Het gemiddelde en de standaardafwijking worden enkel op de trainingsset berekend en daarna toegepast op de testset en op nieuwe e-mails.
+
+\subsection{Afstellen van het model}%
+\label{subsec:afstellen}
+
+De parameters van het model worden afgesteld via \emph{cross-validation} op de trainingsset. Het model is een logistische regressie met L1-regularisatie en de af te stellen \emph{cost}-parameter bepaalt hoe streng die regularisatie is. De trainingsset wordt hierbij in vijf gelijke deelsets opgesplitst en het model wordt telkens getraind op vier deelsets. Voor elke kandidaatwaarde van de \emph{cost}-parameter worden de FPR en de recall op de afgezonderde deelset berekend.
+
+De waarde met de laagste gemiddelde FPR wordt gekozen, op voorwaarde dat de gemiddelde recall minstens 80\% bedraagt (\ref{code:cv}). Zonder deze voorwaarde zou de selectie immers kunnen uitkomen bij een model dat elke e-mail als legitiem aanduidt. Zo'n model haalt een FPR van 0\%, maar detecteert geen enkele phishingmail. De minimale recall voorkomt dat zo'n model als beste waarde wordt gekozen.
+
+\begin{listing}
+  \begin{minted}{kotlin}
+    val costs: List<Double> = listOf(0.01, 0.1, 1.0, 10.0, 100.0)
+    val numberOfFolds: Int = 5
+    val minimumRecall: Double = 0.8
+
+    private fun List<CrossValidatieResult>.findBestFpr(): Double {
+        return this.filter { it.recallPerFold.average() >= tribuoConfigProperties.minimumRecall }
+            .minByOrNull { it.fprPerFold.average() }!!
+            .cost
+    }
+  \end{minted}
+  \caption[Selectie van de \emph{cost}-parameter]{Instellingen van de cross-validation en selectie van de \emph{cost}-parameter.}
+  \label{code:cv}
+\end{listing}
+
+Het uiteindelijke model wordt met de gekozen waarde getraind op de volledige trainingsset.
+
+\subsection{Bepaling drempelwaarde}%
+\label{subsec:drempelwaarde}
+
+De drempel is de score vanaf waar een e-mail als phishing wordt aangeduid. Ze ligt vast op 0,5 (Codefragment~\ref{code:beslissingsdrempel}) en wordt nog niet afgesteld. Het streefdoel van 3\% voor de FPR (sectie~\ref{sec:requirements}, R1) wordt daarom pas getoetst op de testset (Hoofdstuk~\ref{ch:evaluatie}), die uitsluitend wordt gebruikt om het eindresultaat te rapporteren.
+
+\begin{listing}
+  \begin{minted}{kotlin}
+    val voorspeldeAard: EmailAard
+        get() = if (score.value >= BESLISSINGSDREMPEL) EmailAard.PHISHING else EmailAard.LEGITIEM
+
+    const val BESLISSINGSDREMPEL = 0.5
+  \end{minted}
+  \caption[Beslissingsdrempel]{De vaste beslissingsdrempel van 0,5.}
+  \label{code:beslissingsdrempel}
+\end{listing}
+
 
 \section{Beperkingen van de data}%
 \label{sec:beperkingen-data}

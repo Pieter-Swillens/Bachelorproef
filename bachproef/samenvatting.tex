@@ -45,4 +45,14 @@
 
 \chapter*{\IfLanguageName{dutch}{Samenvatting}{Abstract}}
 
-\lipsum[1-4]
+Phishing via e-mail blijft een belangrijk beveiligingsrisico. Wanneer een phishingmail de filters passeert, moet de gebruiker zelf inschatten of het bericht te vertrouwen is. Mailclients tonen daarbij vaak niet de gegevens die voor die beoordeling relevant zijn, zoals het volledige afzenderadres of de werkelijke bestemming van een link. Deze bachelorproef onderzoekt daarom hoe een interpreteerbare risicoscore voor phishingmails kan worden opgebouwd uit structurele e-mailkenmerken, zodat phishing met een lage false-positive-rate wordt gedetecteerd en elke score herleidbaar is tot controleerbaar bewijs in de e-mail.
+
+Op basis van een literatuurstudie werden eerst de requirements en de kandidaat-kenmerken bepaald. Vervolgens werd een proof of concept ontwikkeld dat 32 kandi\-daat-kenmerken berekent rond de afzenderidentiteit, het transport, de opbouw van URL's en misleidende hyperlinks. Een logistische regressie met L1-regularisatie combineert deze kenmerken tot een risicoscore. Het model werd getraind en getest op phishingmails uit de Phishing Pot dataset en legitieme e-mails uit het Spam\-Assassin Public Corpus. 
+
+Het onderzoek is geslaagd bij een false-positive-rate van hoogstens 3\% en controleerbaar bewijs voor elk bijdragend kenmerk in een steekproef van 50 e-mails.
+
+Het model behaalt op de testset een false-positive-rate van \textbf{[TODO - FPR]}\%, een precision van \textbf{[TODO - Precision]}\% en een recall van \textbf{[TODO - Recall]}\%. Van de 32 kandidaat-kenmerken behouden \textbf{[TODO - aantal detectiekenmerken in het uiteindelijke model]} een gewicht verschillend van nul, waarbij \textbf{[TODO - 3 belangrijkste kenmerken]} het zwaarst doorwegen. In de steekproef \textbf{[TODO - verwees elk / verwees niet elk]} bijdragend kenmerk naar concreet bewijs in de e-mail.
+
+\textbf{[TODO - Conclusie: Worden de succescriteria wel of niet behaald.]} 
+
+Het proof of concept vormt een technische basis voor ondersteuning van e-mail\-gebruikers. Of de uitleg hen ook helpt om betere beslissingen te nemen, vraagt verder onderzoek.

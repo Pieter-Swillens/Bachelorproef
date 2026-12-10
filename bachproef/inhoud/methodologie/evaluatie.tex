@@ -6,7 +6,7 @@ Dit hoofdstuk beschrijft hoe het proof of concept wordt geëvalueerd. Eerst komt
 \section{Classificatieprestaties}
 \label{sec:evaluatie-classificatie}
 
-Om de classificatieprestaties van het algoritme te evalueren, wordt gebruikgemaakt van de testset die tijdens de voorbereiding van de data werd afgesplitst (Hoofdstuk~\ref{ch:data}). Het model beoordeelt elke e-mail uit de testset en duidt ze als phishing aan wanneer de risicoscore minstens 0,5 bedraagt (sectie~\ref{subsec:afstellen}). Door de voorspelling te vergelijken met het werkelijke label ontstaat een \emph{confusionmatrix}, met phishing als positieve klasse.
+Om de classificatieprestaties van het algoritme te evalueren, wordt gebruikgemaakt van de testset die tijdens de voorbereiding van de data werd afgesplitst (Hoofdstuk~\ref{ch:data}). Het model beoordeelt elke e-mail uit de testset en duidt ze als phishing aan wanneer de risicoscore minstens 0,5 bedraagt (sectie~\ref{sec:training-drempel}). Door de voorspelling te vergelijken met het werkelijke label ontstaat een \emph{confusionmatrix}, met phishing als positieve klasse.
 
 Hieruit worden de metrieken uit sectie~\ref{subsec:evaluatiemetrieken} berekend (Codefragment~\ref{code:metrieken}), met de false-positive-rate (\emph{FPR}) als belangrijkste metriek, conform R1 uit sectie~\ref{sec:requirements}. Deze metriek geeft immers aan hoe vaak het algoritme een legitieme e-mail ten onrechte als phishing aanduidt.
 

@@ -1,0 +1,115 @@
+\chapter{Training van het model}
+\label{ch:training}
+
+Dit hoofdstuk beschrijft hoe de kenmerken uit Hoofdstuk~\ref{ch:kenmerkextractie} worden gecombineerd tot een risicoscore. Daarmee wordt deelvraag 4 beantwoord. 
+
+Eerst komt het verloop van de training aan bod, daarna het model, de standaardisatie van de kenmerken, het afstellen van de \emph{cost}-parameter en de beslissingsdrempel. De training gebeurt uitsluitend op de trainingsset uit Hoofdstuk~\ref{ch:data}. De testset blijft buiten beschouwing tot de evaluatie in Hoofdstuk~\ref{ch:evaluatie}.
+
+\section{Verloop van de training}
+\label{sec:training-verloop}
+
+De training vertrekt van de kenmerkenprofielen van de trainingsset, die bij het registreren van de e-mails al werden berekend. Ze verloopt in vier stappen (Codefragment~\ref{code:training-stappen}):
+
+\begin{enumerate}
+  \item de parameters voor de standaardisatie worden op de trainingsset berekend en op de kenmerken toegepast;
+  \item via cross-validation wordt de \emph{cost}-parameter gekozen;
+  \item het uiteindelijke model wordt met de gekozen \emph{cost}-waarde op de volledige trainingsset getraind;
+  \item het resultaat wordt bewaard.
+\end{enumerate}
+
+\begin{listing}
+  \begin{minted}{kotlin}
+    val standardisatieMetrieken = StandardisatieFitter.fit(trainingsdata.map { it.kenmerkenprofiel })
+    val gestandardiseerdeTrainingsData = TrainingsDataStanardiser.standaardiseer(
+        trainingsData = trainingsdata,
+        standardisatieMetrieken = standardisatieMetrieken
+    )
+
+    return when (val response = risicomodelTrainer.train(gestandardiseerdeTrainingsData)) {
+        is RisicomodelTrainingResponse.Ok -> Risicomodel(
+            standardisatieParameters = standardisatieMetrieken,
+            detectiekenmerkGewichten = response.gewichten,
+            modelArtefact = response.artefact,
+            hyperParameters = response.hyperParameters,
+        )
+    }
+  \end{minted}
+  \caption[Verloop van de training]{Standaardisatie, training en samenstelling van het risicomodel.}
+  \label{code:training-stappen}
+\end{listing}
+
+De training resulteert in een risicomodel waarmee nieuwe e-mails kunnen worden beoordeeld. Naast het modelartefact omvat dit model de standaardisatieparameters, de gewichten per detectiekenmerk en de gebruikte hyperparameters. Hierdoor kunnen nieuwe e-mails op dezelfde wijze worden gestandaardiseerd als de trainingsdata en blijft inzichtelijk hoe het model tot stand is gekomen.
+
+\section{Het model}
+\label{sec:training-model}
+
+Voor de classificatie van e-mails wordt logistische regressie met L1-regularisatie gebruikt. Op basis van de gestandaardiseerde kenmerken berekent het model voor elke e-mail de kans dat het om phishing gaat. Deze kans vormt de risicoscore.
+
+Elk kenmerk krijgt tijdens de training een gewicht dat aangeeft hoe sterk en in welke richting het de risicoscore beïnvloedt. Door de L1-regularisatie kunnen kenmerken met een beperkte bijdrage een gewicht van nul krijgen. Zo wordt tijdens de training bepaald welke kandidaat-kenmerken uit Hoofdstuk~\ref{ch:kenmerkextractie} een rol spelen in het uiteindelijke model.
+
+Bij de configuratie van het model worden drie parameters ingesteld (Codefragment~\ref{code:trainer-configuratie}). De \emph{cost}-parameter bepaalt de sterkte van de regularisatie: een lagere waarde leidt tot een strengere regularisatie en doorgaans tot minder kenmerken in het model. Het stopcriterium, ingesteld op de standaardwaarde van 0,01, bepaalt wanneer de oplossing voldoende nauwkeurig is om de optimalisatie te beëindigen. Het maximale aantal iteraties, ingesteld op 1000, begrenst het aantal optimalisatiestappen voor het geval dat dit criterium niet eerder wordt bereikt.
+
+\begin{listing}
+  \begin{minted}{kotlin}
+    LibLinearClassificationTrainer(
+        LinearClassificationType(LinearClassificationType.LinearType.L1R_LR),
+        cost,
+        tribuoConfigProperties.maxIterations,
+        tribuoConfigProperties.terminationCriterion
+    )
+  \end{minted}
+  \caption[Configuratie van het model]{Parameters van logistische regressie met L1-regularisatie.}
+  \label{code:trainer-configuratie}
+\end{listing}
+
+\section{Standaardisatie van de kenmerken}
+\label{sec:training-standaardisatie}
+
+Omdat de kenmerken een verschillende schaal hebben, worden de kenmerkwaarden gestandaardiseerd tot z-scores. Sommige kenmerken zijn binair (0 of 1), andere zijn tellingen of lengtes die veel grotere waarden aannemen. Zonder standaardisatie zouden die laatste het model sterker beïnvloeden louter door hun schaal en zouden de gewichten onderling niet vergelijkbaar zijn:
+\begin{equation*}
+    \text{z-score} = \frac{x - \mu}{\sigma}
+\end{equation*}
+Na standaardisatie heeft elk kenmerk in de trainingsset gemiddelde 0 en standaardafwijking 1.
+
+Het gemiddelde $\mu$ en de standaardafwijking $\sigma$ worden enkel op de bepaalbare waarden van de trainingsset berekend en daarna toegepast op de testset en op nieuwe e-mails. Een kenmerk dat niet bepaald kan worden krijgt na standaardisatie de waarde 0. Dat komt overeen met het gemiddelde van de trainingsset, waardoor zo'n kenmerk de score niet verhoogt of verlaagt. Heeft een kenmerk in de trainingsset vrijwel geen spreiding, dan wordt $\sigma$ op 1 gezet om deling door nul te vermijden.
+
+\section{Afstellen van de cost-parameter}
+\label{sec:training-cost}
+
+De cost-parameter wordt afgesteld via cross-validation op de trainingsset. De trainingsset wordt hierbij met een vaste seed in vijf deelsets verdeeld en het model wordt telkens getraind op vier deelsets. Voor elke kandidaatwaarde worden de FPR en de recall op de afgezonderde deelset berekend.
+
+De waarde met de laagste gemiddelde FPR wordt gekozen, op voorwaarde dat de gemiddelde recall minstens 80\% bedraagt (Codefragment~\ref{code:cost-selectie}). Zonder die voorwaarde zou de selectie immers kunnen uitkomen bij een model dat elke e-mail als legitiem aanduidt. Zo'n model haalt een FPR van 0\%, maar detecteert geen enkele phishingmail. Door een minimale recall te eisen, wordt dergelijke situatie voorkomen.
+
+Het uiteindelijke model wordt met de gekozen \emph{cost}-waarde op de volledige trainingsset getraind. De cross-validatieresultaten worden samen met het model bewaard.
+
+\begin{listing}
+  \begin{minted}{kotlin}
+    val costs: List<Double> = listOf(0.01, 0.1, 1.0, 10.0, 100.0)
+    val numberOfFolds: Int = 5
+    val minimumRecall: Double = 0.8
+
+    private fun List<CrossValidatieResult>.findBestFpr(): Double {
+        return this.filter { it.recallPerFold.average() >= tribuoConfigProperties.minimumRecall }
+            .minByOrNull { it.fprPerFold.average() }!!
+            .cost
+    }
+  \end{minted}
+  \caption[Selectie van de cost-parameter]{Instellingen van de cross-validation en selectie van de cost-parameter.}
+  \label{code:cost-selectie}
+\end{listing}
+
+\section{Beslissingsdrempel}
+\label{sec:training-drempel}
+
+De drempel is de score vanaf waar een e-mail als phishing wordt aangeduid. Ze ligt vast op 0,5 (Codefragment~\ref{code:beslissingsdrempel}) en wordt nog niet afgesteld. Het streefdoel van 3\% voor de FPR (sectie~\ref{sec:requirements}, R1) wordt daarom pas getoetst op de testset (Hoofdstuk~\ref{ch:evaluatie}), die uitsluitend wordt gebruikt om het eindresultaat te rapporteren.
+
+\begin{listing}
+  \begin{minted}{kotlin}
+    val voorspeldeAard: EmailAard
+        get() = if (score.value >= BESLISSINGSDREMPEL) EmailAard.PHISHING else EmailAard.LEGITIEM
+
+    const val BESLISSINGSDREMPEL = 0.5
+  \end{minted}
+  \caption[Beslissingsdrempel]{De vaste beslissingsdrempel van 0,5.}
+  \label{code:beslissingsdrempel}
+\end{listing}

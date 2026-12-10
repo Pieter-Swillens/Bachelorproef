@@ -7,6 +7,7 @@ Om de onderzoeksvraag te kunnen beantwoorden, wordt een proof of concept ontwikk
     \item \textbf{Requirements en ontwerpkeuzes (Hoofdstuk~\ref{ch:requirements}).} Op basis van de literatuurstudie worden de functionele en inhoudelijke vereisten voor de risicoscore vastgelegd. Hiermee wordt deelvraag 1 beantwoord. De literatuurstudie en de afbakening van de onderzoeksscope leveren daarnaast de theoretische onderbouwing voor deelvraag 2. De requirements vormen vervolgens het uitgangspunt voor de verdere afbakening en het ontwerp van het proof of concept;
     \item \textbf{Voorbereiding van de data (Hoofdstuk~\ref{ch:data}).} Er wordt een dataset samengesteld met zowel phishingmails als legitieme e-mails. Na de nodige voorbereiding wordt deze opgesplitst in een trainings- en testset, zodat het model onafhankelijk kan worden geëvalueerd;
     \item \textbf{Kenmerkextractie (Hoofdstuk~\ref{ch:kenmerkextractie}).} Vervolgens worden mechanismen ontwikkeld om relevante kenmerken automatisch uit e-mails te extraheren. Elke extractor levert niet alleen een kenmerkwaarde op, maar registreert ook het bijbehorende bewijs in de oorspronkelijke e-mail. Deze fase biedt antwoord op deelvraag 3;
+     \item \textbf{Training van het model (Hoofdstuk~\ref{ch:training}).} Op de trainingsset worden de kenmerken gestandaardiseerd en wordt een logistische regressie met L1-regularisatie getraind. De sterkte van de regularisatie wordt via cross-validation op de trainingsset afgesteld, met een lage false-positive-rate als doel (R1). Zo ontstaat een model dat een interpreteerbare risicoscore kan genereren en daarmee deelvraag 4 beantwoordt;
     \item \textbf{Uitleg (Hoofdstuk~\ref{ch:uitleg}).} De geëxtraheerde kenmerken en hun bijdrage aan de risicoscore worden vertaald naar niet technische verklaringen. Hiervoor worden uitlegregels opgesteld die aangeven welke elementen uit een e-mail aan de uiteindelijke beoordeling bijdragen. Hiermee wordt ook deelvraag 4 van antwoord voorzien;
     \item \textbf{Evaluatie (Hoofdstuk~\ref{ch:evaluatie}).} Tot slot wordt nagegaan in welke mate het proof of concept aan de vooropgestelde succescriteria voldoet.
 \end{enumerate}
@@ -14,5 +15,6 @@ Om de onderzoeksvraag te kunnen beantwoorden, wordt een proof of concept ontwikk
 \input{inhoud/methodologie/requirements.tex}
 \input{inhoud/methodologie/data.tex}
 \input{inhoud/methodologie/kenmerkextractie.tex}
+\input{inhoud/methodologie/training.tex}
 \input{inhoud/methodologie/uitleg.tex}
 \input{inhoud/methodologie/evaluatie.tex}

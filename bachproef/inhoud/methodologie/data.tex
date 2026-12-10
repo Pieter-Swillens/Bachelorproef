@@ -64,57 +64,6 @@ Vervolgens wordt de dataset opgesplitst in een trainingsset van 70\% en een test
   \label{code:split}
 \end{listing}
 
-\subsection{Standaardisatie van de kenmerken}%
-\label{subsec:standaardisatie}
-
-Omdat de kenmerken een verschillende schaal hebben, worden de kenmerkwaarden gestandaardiseerd tot z-scores. Sommige kenmerken zijn binair (0 of 1), andere zijn tellingen of lengtes die veel grotere waarden aannemen. Zonder standaardisatie zouden die laatste het model sterker beïnvloeden louter door hun schaal. 
-
-Na standaardisatie heeft elk kenmerk gemiddelde 0 en standaardafwijking 1, zodat de kenmerken onderling vergelijkbaar zijn. Zo krijgt een  kenmerk dat niet bepaald kan worden, na standaardisatie de waarde 0. Dat komt overeen met het gemiddelde van de trainingsset, waardoor zo'n kenmerk de score van het model niet verhoogt of verlaagt.
-
-Het gemiddelde en de standaardafwijking worden enkel op de trainingsset berekend en daarna toegepast op de testset en op nieuwe e-mails.
-
-\subsection{Afstellen van het model}%
-\label{subsec:afstellen}
-
-De parameters van het model worden afgesteld via \emph{cross-validation} op de trainingsset. Het model is een logistische regressie met L1-regularisatie en de af te stellen \emph{cost}-parameter bepaalt hoe streng die regularisatie is. De trainingsset wordt hierbij in vijf gelijke deelsets opgesplitst en het model wordt telkens getraind op vier deelsets. Voor elke kandidaatwaarde van de \emph{cost}-parameter worden de FPR en de recall op de afgezonderde deelset berekend.
-
-De waarde met de laagste gemiddelde FPR wordt gekozen, op voorwaarde dat de gemiddelde recall minstens 80\% bedraagt (\ref{code:cv}). Zonder deze voorwaarde zou de selectie immers kunnen uitkomen bij een model dat elke e-mail als legitiem aanduidt. Zo'n model haalt een FPR van 0\%, maar detecteert geen enkele phishingmail. De minimale recall voorkomt dat zo'n model als beste waarde wordt gekozen.
-
-\begin{listing}
-  \begin{minted}{kotlin}
-    val costs: List<Double> = listOf(0.01, 0.1, 1.0, 10.0, 100.0)
-    val numberOfFolds: Int = 5
-    val minimumRecall: Double = 0.8
-
-    private fun List<CrossValidatieResult>.findBestFpr(): Double {
-        return this.filter { it.recallPerFold.average() >= tribuoConfigProperties.minimumRecall }
-            .minByOrNull { it.fprPerFold.average() }!!
-            .cost
-    }
-  \end{minted}
-  \caption[Selectie van de \emph{cost}-parameter]{Instellingen van de cross-validation en selectie van de \emph{cost}-parameter.}
-  \label{code:cv}
-\end{listing}
-
-Het uiteindelijke model wordt met de gekozen waarde getraind op de volledige trainingsset.
-
-\subsection{Bepaling drempelwaarde}%
-\label{subsec:drempelwaarde}
-
-De drempel is de score vanaf waar een e-mail als phishing wordt aangeduid. Ze ligt vast op 0,5 (Codefragment~\ref{code:beslissingsdrempel}) en wordt nog niet afgesteld. Het streefdoel van 3\% voor de FPR (sectie~\ref{sec:requirements}, R1) wordt daarom pas getoetst op de testset (Hoofdstuk~\ref{ch:evaluatie}), die uitsluitend wordt gebruikt om het eindresultaat te rapporteren.
-
-\begin{listing}
-  \begin{minted}{kotlin}
-    val voorspeldeAard: EmailAard
-        get() = if (score.value >= BESLISSINGSDREMPEL) EmailAard.PHISHING else EmailAard.LEGITIEM
-
-    const val BESLISSINGSDREMPEL = 0.5
-  \end{minted}
-  \caption[Beslissingsdrempel]{De vaste beslissingsdrempel van 0,5.}
-  \label{code:beslissingsdrempel}
-\end{listing}
-
-
 \section{Beperkingen van de data}%
 \label{sec:beperkingen-data}
 

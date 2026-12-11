@@ -45,7 +45,9 @@ Op basis van de technieken die \textcite{Veit2025} beschrijven, kunnen vier cont
         \end{itemize}
 \end{enumerate}
 
-De eerste drie controles zijn rechtstreeks uit de header af te leiden. De vierde vereist een referentielijst van legitieme domeinen en is zonder die context onbetrouwbaar. Geen van deze controles bewijst op zich phishing. Een afwijkend \emph{Reply-To} komt bijvoorbeeld ook voor bij nieuwsbrieven die via een externe verzenddienst worden verstuurd.
+De eerste drie controles zijn rechtstreeks uit de header af te leiden. De vierde vereist een referentielijst van legitieme domeinen om betrouwbare resultaten te verkrijgen. Hiervoor kan Tranco worden gebruikt, een voor onderzoek ontwikkelde ranglijst van populaire domeinen \autocite{LePochat2019}. Domeinen van afzenders en links kunnen met deze lijst worden vergeleken. Wanneer een domein sterk lijkt op een populair domein, maar er niet volledig mee overeenkomt, kan dit wijzen op imitatie.
+
+Geen van deze controles vormt op zichzelf een sluitend bewijs van phishing. Zo komt een afwijkend \emph{Reply-To}-adres ook voor bij nieuwsbrieven die via een externe verzenddienst worden verstuurd.
 
 \begin{table}[htbp]
   \centering
@@ -83,7 +85,7 @@ Authenticatieresultaten zijn daarom bruikbare signalen voor phishingdetectie, ma
 Naast de afzendergegevens en de authenticatieresultaten bevat de header ook technische informatie over hoe een bericht is verstuurd. De belangrijkste kenmerken zijn:
 
 \begin{enumerate}
-    \item \textbf{De Received-keten.} Elke mailserver die een bericht verwerkt, voegt een Received-header toe met informatie over de ontvangst ervan. Deze informatie omvat een timestamp en gegevens over de betrokken servers \autocite{Resnick2008}. Samen geven deze headers inzicht in de route die een e-mail heeft afgelegd. Mogelijke detectiekenmerken zijn het aantal hops, afwijkende ontvangsttijdstippen en de reputatie of geografische locatie van betrokken IP-adressen.
+    \item \textbf{De Received-keten.} Elke mailserver die een bericht verwerkt, voegt een Received-header toe met informatie over de ontvangst ervan. Deze informatie omvat een timestamp en gegevens over de betrokken servers \autocite{Resnick2008}. Samen geven deze headers inzicht in de route die een e-mail heeft afgelegd. Mogelijke detectiekenmerken zijn het aantal hops, de reputatie of geografische locatie van betrokken IP-adressen en afwijkende ontvangsttijdstippen, bijvoorbeeld wanneer opeenvolgende \texttt{Received}-headers niet chronologisch verlopen, wat kan wijzen op manipulatie van de headers.
     \item \textbf{De \emph{Message-ID}.} Dit veld bevat een unieke identificatie van de e-mail, doorgaans in de vorm \emph{<uniek-id@domein.be>} \autocite{Resnick2008}. Het domein na het \emph{@}-teken kan worden vergeleken met het domein in het \emph{From}-adres.
 \end{enumerate}
 
@@ -95,8 +97,8 @@ Naast de afzendergegevens en de authenticatieresultaten bevat de header ook tech
 
 Lexicale kenmerken beschrijven het woordgebruik en de tekstuele patronen van een bericht. Volgens \textcite{Salloum2022} worden voor phishingdetectie verschillende technieken gebruikt om deze kenmerken om te zetten in informatie die door classificatiemodellen kan worden verwerkt. Veelgebruikte methoden zijn:
 \begin{enumerate}
-    \item \textbf{TF-IDF.} \emph{TF-IDF} staat voor \emph{Term Frequency–Inverse Document Frequency} \autocite{ElKhair2009}. Het is een veelgebruikte techniek binnen \emph{natural language processing} om woorden in documenten een gewicht toe te kennen. De techniek wordt vaak toegepast in combinatie met het \emph{Bag-of-Words (BoW)}-model \autocite{Salloum2022}. \emph{BoW} registreert hoe vaak elk woord in een document voorkomt, terwijl de \emph{inverse document frequency} rekening houdt met de verspreiding van dat woord over de volledige documentverzameling. Hierbij wordt een logaritmische functie gebruikt om woorden die in veel documenten voorkomen een lager gewicht toe te kennen. Zo krijgen algemene woorden, zoals ``de'', ``het'' en ``een'', doorgaans een lager gewicht dan woorden die slechts in een beperkt aantal documenten voorkomen en daardoor mogelijk meer onderscheidende informatie bevatten.
-    \item \textbf{Trefwoordlijsten.} Phishingmails doen zich vaak voor als een vertrouwde organisatie die de ontvanger vraagt om bijvoorbeeld inloggegevens of persoonsgegevens te geven om een vermeend probleem met een account op te lossen \autocite{Fette2007}. Een vooraf opgestelde lijst van woorden en woordgroepen rond bepaalde thema's maakt dit taalgebruik meetbaar. \textcite{Akinyelu2014} gebruikten zo'n referentielijst als invoer voor hun random-forestclassifier, die hij uitwerkte in het kader van zijn onderzoek.
+    \item \textbf{TF-IDF.} \emph{TF-IDF} staat voor \emph{Term Frequency–Inverse Document Frequency} \autocite{ElKhair2009}. Het is een veelgebruikte techniek binnen \emph{natural language processing} om woorden in documenten een gewicht toe te kennen. De techniek wordt vaak toegepast in combinatie met het \emph{Bag-of-Words (BoW)}-model \autocite{Salloum2022}. \emph{BoW} registreert hoe vaak elk woord in een document voorkomt, terwijl de \emph{inverse document frequency} rekening houdt met de verspreiding van dat woord over de volledige documentverzameling. Hierbij wordt een logaritmische functie gebruikt om woorden die in veel documenten voorkomen een lager gewicht toe te kennen. Zo krijgen algemene woorden, zoals ``de'', ``het'' en ``een'', doorgaans een lager gewicht dan woorden die slechts in een beperkt aantal documenten voorkomen en daardoor mogelijk meer onderscheidende informatie bevatten. Voor phishingdetectie is dit nuttig omdat de tekst van een e-mail zo wordt omgezet in getallen, waarmee een model kan leren welke woorden vaker voorkomen in phishingmails dan in legitieme e-mails \autocite{Salloum2022}.
+    \item \textbf{Trefwoordlijsten.} Phishingmails doen zich vaak voor als een vertrouwde organisatie die de ontvanger vraagt om bijvoorbeeld inloggegevens of persoonsgegevens te geven om een vermeend probleem met een account op te lossen \autocite{Fette2007}. Een vooraf opgestelde lijst van woorden en woordgroepen rond bepaalde thema's maakt dit taalgebruik meetbaar. Voorbeelden van zulke thema's zijn accountverificatie (\enquote{bevestig uw account}), dringendheid (\enquote{binnen 24 uur}), betalingen (\enquote{openstaande factuur}) en inloggegevens (\enquote{wijzig uw wachtwoord}). \textcite{Akinyelu2014} gebruikten een dergelijke referentielijst als invoer voor een random-forestclassifier.
 \end{enumerate}
 
 \paragraph{Syntactische en stilometrische kenmerken.}
@@ -114,6 +116,10 @@ Neurale modellen kunnen verbanden tussen woorden en hun context leren herkennen.
 \end{enumerate}
 
 Hoewel neurale modellen complexe patronen kunnen aanleren, hangen prestaties sterk af van de gegevens waarop ze zijn getraind \autocite{Hammoudeh2024}. Verder zijn hun voorspellingen minder rechtstreeks interpreteerbaar dan die van eenvoudige kenmerken, zoals de aanwezigheid van een specifiek trefwoord \autocite{Rudin2019}.
+
+\paragraph{Invloed van generatieve AI.}
+\label{subsec:inhoud-taalgebruik-genai}
+De bruikbaarheid van taalkenmerken wordt beïnvloed door de opkomst van generatieve AI. Aanvallers kunnen hiermee snel overtuigende en gepersonaliseerde phishingberichten opstellen \autocite{SchmittFlechais2024}. Hierdoor komen typische kenmerken, zoals spelfouten of een generieke aanspreking, mogelijk minder vaak voor.
 
 %%-----------------------------------------------------------------------------
 \subsection{URL's en hyperlinks}%
@@ -276,9 +282,11 @@ De prestaties van een detectiesysteem hangen sterk af van twee keuzes: de data w
 \subsection{Datasets}%
 \label{subsec:datasets}
 
-Er bestaan verschillende datasets die worden gebruikt om modellen te trainen en de prestaties van detectiesystemen te evalueren \autocite{Salloum2022}. Zo introduceerden \textcite{Mendes2025} MeAJOR, een verzameling van bestaande e-mailcorpora die onder meer bestaat uit de Enron-corpus \autocite{klimt2004}, met voornamelijk legitieme e-mails, en de Nazario-corpus\footfullcite{Nazario2025}, die phishingmails bevat.
+Er bestaan verschillende datasets die worden gebruikt om modellen te trainen en de prestaties van detectiesystemen te evalueren \autocite{Salloum2022}. Zo introduceerden \textcite{Mendes2025} MeAJOR, een verzameling van bestaande e-mailcorpora die onder meer bestaat uit de Enron-corpus \autocite{klimt2004}, met voornamelijk legitieme e-mails, en de Nazario-corpus\footfullcite{Nazario2025}, die phishingmails bevat. 
 
-Er zijn volgens \textcite{Pajola2025} wel enkele beperkingen aan de bestaande corpora:
+Andere voorbeelden zijn Phishing Pot\footfullcite{PhishingPot}, een openbare verzameling van via honeypots verzamelde phishingmails, en het SpamAssassin Public Corpus\footfullcite{SpamAssassinCorpus}, dat naast spam ook legitieme e-mails uit de vroege jaren 2000 bevat. Beide bieden volledige e-mails inclusief headers aan.
+
+Volgens \textcite{Pajola2025} zijn er echter wel enkele beperkingen aan de bestaande corpora:
 \begin{enumerate}
     \item \textbf{Verouderde data.} Heel wat corpora kennen hun oorsprong van voor 2010 en capteren daarom de huidige aanvalstechnieken onvoldoende;
     \item \textbf{Taal.} De meeste corpora bevatten Engelstalige e-mails, wat de bruikbaarheid voor andere talen beperkt;

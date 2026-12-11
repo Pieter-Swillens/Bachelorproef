@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":cli-adapter"))
     implementation(project(":guava-adapter"))
     implementation(project(":jakarta-mail-adapter"))
+    implementation(project(":tranco-adapter"))
     implementation(project(":tribuo-adapter"))
     implementation(project(":in-memory-adapter"))
 

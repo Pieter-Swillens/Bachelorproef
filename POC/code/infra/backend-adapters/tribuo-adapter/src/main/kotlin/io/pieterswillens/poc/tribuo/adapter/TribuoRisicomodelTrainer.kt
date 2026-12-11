@@ -91,6 +91,7 @@ class TribuoRisicomodelTrainer(
         "A3_REPLY_TO_AF_VAN_RETURN_PATH" -> DetectiekenmerkId.A3_REPLY_TO_AF_VAN_RETURN_PATH
         "A4_AANTAL_VERSCHILLENDE_DOMEINEN" -> DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN
         "A5_DISPLAYNAME_WIJKT_AF_VAN_ADRES" -> DetectiekenmerkId.A5_DISPLAYNAME_WIJKT_AF_VAN_ADRES
+        "A6_MERKNAAM_IN_DISPLAYNAME_NIET_IN_DOMEIN" -> DetectiekenmerkId.A6_MERKNAAM_IN_DISPLAYNAME_NIET_IN_DOMEIN
         else -> error("Could not map $this to DetectiekenmerkId")
     }
 

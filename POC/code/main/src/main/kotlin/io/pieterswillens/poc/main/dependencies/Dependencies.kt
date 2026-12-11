@@ -14,6 +14,7 @@ import io.pieterswillens.poc.inmemory.storage.service.InMemoryGeefEvaluatieDatas
 import io.pieterswillens.poc.inmemory.storage.service.InMemoryGeefTrainingsDatasetService
 import io.pieterswillens.poc.jakarta.mail.adapter.JakartaMailParser
 import io.pieterswillens.poc.jakarta.mail.adapter.config.JakartaMailParserConfig
+import io.pieterswillens.poc.tranco.adapter.TrancoMerknaamService
 import io.pieterswillens.poc.tribuo.adapter.TribuoLogisticRegressionTrainerFactory
 import io.pieterswillens.poc.tribuo.adapter.TribuoRisicomodelTrainer
 import io.pieterswillens.poc.tribuo.adapter.TribuoRisicoscoreCalculator
@@ -48,6 +49,7 @@ internal object Dependencies {
     /* --- SERVICES --- */
     private val uniquenessValidator = InMemoryEmailUniquenessValidator(emailRepository)
     private val registreerbaarDomeinService = GuavaRegistreerbaarDomeinService()
+    private val merknaamService = TrancoMerknaamService(registreerbaarDomeinService)
     internal val geefSamplesService = InMemoryGeefSamplesService(sampleRepository)
     private val geefTrainingsDatasetService = InMemoryGeefTrainingsDatasetService(datasetRepository, emailRepository)
     private val geefEvaluatieDatasetService = InMemoryGeefEvaluatieDatasetService(datasetRepository, emailRepository)
@@ -61,7 +63,8 @@ internal object Dependencies {
             FromWijktAfVanReturnPath(registreerbaarDomeinService),
             ReplyToWijktAfVanReturnPath(registreerbaarDomeinService),
             AantalVerschillendeDomeinen(registreerbaarDomeinService),
-            DisplayNameWijktAfVanAdres
+            DisplayNameWijktAfVanAdres,
+            MerknaamInDisplayNameMaarNietInDomein(registreerbaarDomeinService, merknaamService)
         )
     )
 

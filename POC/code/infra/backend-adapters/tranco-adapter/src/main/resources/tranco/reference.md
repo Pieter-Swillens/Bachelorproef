@@ -1,0 +1,3 @@
+Victor Le Pochat, Tom Van Goethem, Samaneh Tajalizadehkhoob, Maciej Korczyński, and Wouter Joosen. 2019. "Tranco: A Research-Oriented Top Sites Ranking Hardened Against Manipulation," Proceedings of the 26th Annual Network and Distributed System Security Symposium (NDSS 2019). https://doi.org/10.14722/ndss.2019.23386
+
+We use the Tranco list* [1] generated on 05 December 2026. Available at https://tranco-list.eu/list/Y82ZG.

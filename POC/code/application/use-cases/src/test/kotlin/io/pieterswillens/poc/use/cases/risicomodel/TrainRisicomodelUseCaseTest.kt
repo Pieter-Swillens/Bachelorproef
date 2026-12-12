@@ -66,6 +66,7 @@ class TrainRisicomodelUseCaseTest {
                 assertThat(risicoModel.detectiekenmerkGewichten).containsOnlyKeys(DetectiekenmerkId.entries)
                 assertThat(risicoModel.modelArtefact).isNotNull()
                 assertThat(risicoModel.hyperParameters).isNotNull()
+                assertThat(risicoModel.beslissingsdrempel).isEqualTo(MockRisicomodelTrainer.BESLISSINGSDREMPEL)
             }
         }
 
@@ -162,9 +163,41 @@ class TrainRisicomodelUseCaseTest {
         }
     }
 
+    @Nested
+    internal inner class `when no model satisfies the prestatie-eisen`: FailingTrainRisicoModelPresenter() {
+
+        private var geenModelVoldoetAanPrestatieEisenCalled = false
+
+        @BeforeEach
+        fun setUp() {
+            risicoModelTrainer.geenModelVoldoetAanPrestatieEisen = true
+            useCase.execute(TrainRisicoModelCommand, this)
+        }
+
+        @Test
+        fun `then no model is saved`() {
+            assertThat(risicoModelRepository.storedItems).isEmpty()
+        }
+
+        @Test
+        fun `then a no RisicoModelGetraind is published`() {
+            assertThat(eventPublisher.hasNoEventPublished()).isTrue()
+        }
+
+        @Test
+        fun `then geenModelVoldoetAanPrestatieEisen is presented`() {
+            assertThat(geenModelVoldoetAanPrestatieEisenCalled).isTrue()
+        }
+
+        override fun geenModelVoldoetAanPrestatieEisen() {
+            this.geenModelVoldoetAanPrestatieEisenCalled = true
+        }
+    }
+
     open class FailingTrainRisicoModelPresenter: TrainRisicomodelPresenter {
         override fun risicoModelGetraind(risicoModelId: RisicomodelId) = TestUtils.fail()
         override fun nogGeenDatasetAangemaakt() = TestUtils.fail()
         override fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn() = TestUtils.fail()
+        override fun geenModelVoldoetAanPrestatieEisen() = TestUtils.fail()
     }
 }

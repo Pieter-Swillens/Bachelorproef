@@ -1,5 +1,6 @@
 package io.pieterswillens.poc.tribuo.adapter
 
+import io.pieterswillens.poc.domain.risicomodel.Beslissingsdrempel
 import io.pieterswillens.poc.domain.risicomodel.RisicomodelTrainingResponse
 import io.pieterswillens.poc.testdoubles.risicomodel.GestandaardiseerdeTrainingsDataTestBuilder
 import io.pieterswillens.poc.tribuo.adapter.config.TribuoConfig
@@ -16,16 +17,25 @@ class TribuoCrossValidatieTest {
     ).tribuoRisicomodelTrainer()
 
     @Test
+    fun `when training then the model carries the beslissingsdrempel of the used cost`() {
+        val response = trainer.train(GestandaardiseerdeTrainingsDataTestBuilder.buildSeparable()) as RisicomodelTrainingResponse.Ok
+
+        val gebruiktResultaat = response.hyperParameters.crossValidatieResultaten
+            .single { it.cost == response.hyperParameters.gebruikteCost }
+        assertThat(response.beslissingsdrempel).isEqualTo(gebruiktResultaat.drempelkeuze!!.beslissingsdrempel)
+    }
+
+    @Test
     fun `when training then every cost is cross-validated`() {
-        val response = trainer.train(GestandaardiseerdeTrainingsDataTestBuilder.build())
+        val response = trainer.train(GestandaardiseerdeTrainingsDataTestBuilder.buildSeparable())
 
         assertThat(response).isInstanceOfSatisfying(RisicomodelTrainingResponse.Ok::class.java) { response ->
             val selectie = response.hyperParameters
             val resultaten = selectie.crossValidatieResultaten
 
             assertThat(resultaten.map { it.cost }).containsExactlyElementsOf(costs)
-            assertThat(resultaten.map { it.fprPerFold.size }).containsOnly(3)
-            assertThat(resultaten.map { it.recallPerFold.size }).containsOnly(3)
+            assertThat(resultaten.mapNotNull { it.drempelkeuze }).isNotEmpty()
+                .allSatisfy { assertThat(it.fpr).isLessThanOrEqualTo(Beslissingsdrempel.MAXIMALE_FPR) }
         }
     }
 }

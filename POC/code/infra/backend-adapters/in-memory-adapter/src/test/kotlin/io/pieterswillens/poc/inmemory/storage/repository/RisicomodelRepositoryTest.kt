@@ -1,7 +1,6 @@
-package io.pieterswillens.poc.inmemory.storage
+package io.pieterswillens.poc.inmemory.storage.repository
 
 import io.pieterswillens.poc.domain.risicomodel.*
-import io.pieterswillens.poc.inmemory.storage.repository.InMemoryRisicomodelRepository
 import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicomodelRepository
 import io.pieterswillens.poc.vocabulary.risicomodel.RisicomodelId
 import org.assertj.core.api.Assertions.assertThat
@@ -52,7 +51,8 @@ interface RisicomodelRepositoryTest {
                 hyperParameters = HyperParameters(
                     gebruikteCost = 0.1,
                     crossValidatieResultaten = emptyList()
-                )
+                ),
+                beslissingsdrempel = Beslissingsdrempel(0.5)
             )
         )
 
@@ -65,7 +65,8 @@ interface RisicomodelRepositoryTest {
                 hyperParameters = HyperParameters(
                     gebruikteCost = 0.1,
                     crossValidatieResultaten = emptyList()
-                )
+                ),
+                beslissingsdrempel = Beslissingsdrempel(0.5)
             )
         )
     }

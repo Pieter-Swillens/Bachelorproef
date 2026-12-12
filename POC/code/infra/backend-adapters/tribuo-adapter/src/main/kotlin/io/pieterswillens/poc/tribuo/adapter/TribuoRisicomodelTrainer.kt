@@ -6,11 +6,12 @@ import io.pieterswillens.poc.domain.risicomodel.standaardisatie.Gestandardiseerd
 import io.pieterswillens.poc.tribuo.adapter.config.TribuoConfigProperties
 import io.pieterswillens.poc.vocabulary.EmailAard
 import io.pieterswillens.poc.vocabulary.dataset.Seed
+import org.slf4j.LoggerFactory
 import org.tribuo.Model
 import org.tribuo.MutableDataset
+import org.tribuo.Prediction
 import org.tribuo.classification.Label
 import org.tribuo.classification.LabelFactory
-import org.tribuo.classification.evaluation.LabelEvaluation
 import org.tribuo.classification.evaluation.LabelEvaluator
 import org.tribuo.evaluation.CrossValidation
 import org.tribuo.impl.ArrayExample
@@ -25,42 +26,45 @@ class TribuoRisicomodelTrainer(
         val dataset = trainingsData.toTribuoDataset()
 
         val crossValidationResults = tribuoConfigProperties.costs.map { dataset.crossValidate(it) }
-        val costForBestFpr = crossValidationResults.findBestFpr()
+        val (cost, drempelkeuze) = crossValidationResults.findBestKandidaat()
+            ?: return geenModelVoldoet(crossValidationResults)
 
-        val model = trainerFactory.createForCost(costForBestFpr).train(dataset)
+        val model = trainerFactory.createForCost(cost).train(dataset)
 
         return RisicomodelTrainingResponse.Ok(
             gewichten = model.phishingGewichten(),
             artefact = model.toArtefact(),
-            hyperParameters = HyperParameters(costForBestFpr, crossValidationResults),
+            hyperParameters = HyperParameters(cost, crossValidationResults),
+            beslissingsdrempel = drempelkeuze.beslissingsdrempel
         )
     }
 
     private fun MutableDataset<Label?>.crossValidate(cost: Double): CrossValidatieResult {
-        val phishingLabel = Label(PHISHING_LABEL)
         val trainer = trainerFactory.createForCost(cost)
-
         val crossValidation = CrossValidation(trainer, this, LabelEvaluator(), tribuoConfigProperties.numberOfFolds, Seed.DEFAULT.value.toLong())
-        val result = crossValidation.evaluate().map { it.a }
 
-        return CrossValidatieResult(
-            cost = cost,
-            fprPerFold = result.map { calculateFpr(it, phishingLabel) },
-            recallPerFold = result.map { it.recall(phishingLabel) }
+        val validatiescores = crossValidation.evaluate()
+            .flatMap { fold -> fold.a.predictions }
+            .map { it.toValidatiescore() }
+
+        return CrossValidatieResult(cost, Beslissingsdrempel.bepaal(validatiescores))
+    }
+
+    private fun Prediction<Label>.toValidatiescore() = Validatiescore(
+        werkelijkeAard = example.output.label.toEmailAard(),
+        risicoscore = phishingRisicoscore()
+    )
+
+    private fun List<CrossValidatieResult>.findBestKandidaat(): Kandidaat? =
+        mapNotNull { resultaat -> resultaat.drempelkeuze?.let { Kandidaat(resultaat.cost, it) } }
+            .filter { it.drempelkeuze.recall >= tribuoConfigProperties.minimumRecall }
+            .maxWithOrNull(compareBy<Kandidaat> { it.drempelkeuze.recall }.thenByDescending { it.drempelkeuze.fpr })
+
+    private fun geenModelVoldoet(crossValidationResults: List<CrossValidatieResult>): RisicomodelTrainingResponse {
+        LOGGER.warn(
+            "Geen enkele cost haalt een recall van minstens ${tribuoConfigProperties.minimumRecall} bij een FPR van hoogstens ${Beslissingsdrempel.MAXIMALE_FPR}: $crossValidationResults"
         )
-    }
-
-    fun calculateFpr(evaluationResult: LabelEvaluation, label: Label): Double {
-        val falsePositives = evaluationResult.fp(label)
-        val trueNegatives = evaluationResult.tn(label)
-
-        return falsePositives / (falsePositives + trueNegatives)
-    }
-
-    private fun List<CrossValidatieResult>.findBestFpr(): Double {
-        return this.filter { it.recallPerFold.average() >= tribuoConfigProperties.minimumRecall }
-            .minByOrNull { it.fprPerFold.average() }!!
-            .cost
+        return RisicomodelTrainingResponse.GeenModelVoldoetAanPrestatieEisen
     }
 
     private fun Set<GestandardiseerdeTrainingsData>.toTribuoDataset(): MutableDataset<Label?> {
@@ -77,6 +81,14 @@ class TribuoRisicomodelTrainer(
         return when (this) {
             EmailAard.LEGITIEM -> LEGITIEM_LABEL
             EmailAard.PHISHING -> PHISHING_LABEL
+        }
+    }
+
+    private fun String.toEmailAard(): EmailAard {
+        return when (this) {
+            LEGITIEM_LABEL -> EmailAard.LEGITIEM
+            PHISHING_LABEL -> EmailAard.PHISHING
+            else -> error("Could not map $this to EmailAard")
         }
     }
 
@@ -109,9 +121,10 @@ class TribuoRisicomodelTrainer(
     }
 
     private companion object {
-        private const val PHISHING_LABEL = "PHISHING"
-        private const val LEGITIEM_LABEL = "LEGITIEM"
+        private val LOGGER = LoggerFactory.getLogger(TribuoRisicomodelTrainer::class.java)
 
         private val labelFactory = LabelFactory()
     }
 }
+
+private data class Kandidaat(val cost: Double, val drempelkeuze: Drempelkeuze)

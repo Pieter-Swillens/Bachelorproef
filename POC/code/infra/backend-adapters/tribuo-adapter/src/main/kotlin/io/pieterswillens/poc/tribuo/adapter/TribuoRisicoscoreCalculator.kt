@@ -23,15 +23,12 @@ class TribuoRisicoscoreCalculator : RisicoscoreCalculator {
         val example = ArrayExample(labelFactory.unknownOutput)
         gestandaardiseerdKenmerkenprofiel.forEach { (kenmerk, waarde) -> example.add(kenmerk.name, waarde) }
 
-        val kansOpPhishing = model.predict(example).outputScores.getValue(PHISHING_LABEL).score
-        return Risicoscore(kansOpPhishing)
+        return model.predict(example).phishingRisicoscore()
     }
 
     private fun ModelArtefact.deserialiseer() = Model.deserializeFromStream(ByteArrayInputStream(bytes)) as Model<Label>
 
     private companion object {
-        private const val PHISHING_LABEL = "PHISHING"
-
         private val labelFactory = LabelFactory()
     }
 }

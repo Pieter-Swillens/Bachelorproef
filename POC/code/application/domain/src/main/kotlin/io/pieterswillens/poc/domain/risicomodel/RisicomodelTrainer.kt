@@ -11,8 +11,11 @@ sealed interface RisicomodelTrainingResponse {
     data class Ok(
         val gewichten: Map<DetectiekenmerkId, Double>,
         val artefact: ModelArtefact,
-        val hyperParameters: HyperParameters
+        val hyperParameters: HyperParameters,
+        val beslissingsdrempel: Beslissingsdrempel
     ) : RisicomodelTrainingResponse
+
+    data object GeenModelVoldoetAanPrestatieEisen : RisicomodelTrainingResponse
 }
 
 data class HyperParameters(
@@ -22,8 +25,7 @@ data class HyperParameters(
 
 data class CrossValidatieResult(
     val cost: Double,
-    val fprPerFold: List<Double>,
-    val recallPerFold: List<Double>
+    val drempelkeuze: Drempelkeuze?
 )
 
 data class ModelArtefact(

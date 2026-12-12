@@ -17,7 +17,8 @@ class Risicomodel private constructor(
     val standardisatieParameters: Map<DetectiekenmerkId, StandardisatieParameter>,
     val detectiekenmerkGewichten: Map<DetectiekenmerkId, Double>,
     val modelArtefact: ModelArtefact,
-    val hyperParameters: HyperParameters
+    val hyperParameters: HyperParameters,
+    val beslissingsdrempel: Beslissingsdrempel
 ) {
 
     fun evalueer(
@@ -50,7 +51,8 @@ class Risicomodel private constructor(
 
         return Risicobeoordeling(
             score = risicoscoreCalculator.calculate(modelArtefact, gestandaardiseerdKenmerkenprofiel),
-            bijdragendeKenmerken = bepaalBijdragendeKenmerken(kenmerkenprofiel, gestandaardiseerdKenmerkenprofiel)
+            bijdragendeKenmerken = bepaalBijdragendeKenmerken(kenmerkenprofiel, gestandaardiseerdKenmerkenprofiel),
+            beslissingsdrempel = beslissingsdrempel
         )
     }
 
@@ -82,11 +84,15 @@ class Risicomodel private constructor(
                     presenter.datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn()
                     null
                 }
-                is GeefTrainingsDatasetResponse.Ok -> trainModel(geefTrainingsDataResponse.trainingsData, risicomodelTrainer)
+                is GeefTrainingsDatasetResponse.Ok -> trainModel(geefTrainingsDataResponse.trainingsData, risicomodelTrainer, presenter)
             }
         }
 
-        private fun trainModel(trainingsdata: Set<TrainingsData>, risicomodelTrainer: RisicomodelTrainer): Risicomodel {
+        private fun trainModel(
+            trainingsdata: Set<TrainingsData>,
+            risicomodelTrainer: RisicomodelTrainer,
+            presenter: TrainRisicomodelDomainPresenter
+        ): Risicomodel? {
             val standardisatieMetrieken = StandardisatieFitter.fit(trainingsdata.map { it.kenmerkenprofiel })
             val gestandardiseerdeTrainingsData = TrainingsDataStanardiser.standaardiseer(
                 trainingsData = trainingsdata,
@@ -100,7 +106,12 @@ class Risicomodel private constructor(
                     detectiekenmerkGewichten = response.gewichten,
                     modelArtefact = response.artefact,
                     hyperParameters = response.hyperParameters,
+                    beslissingsdrempel = response.beslissingsdrempel
                 )
+                RisicomodelTrainingResponse.GeenModelVoldoetAanPrestatieEisen -> {
+                    presenter.geenModelVoldoetAanPrestatieEisen()
+                    null
+                }
             }
         }
 
@@ -110,7 +121,8 @@ class Risicomodel private constructor(
                 standardisatieParameters = snapshot.standardisatieParameters,
                 detectiekenmerkGewichten = snapshot.detectiekenmerkGewichten,
                 modelArtefact = snapshot.modelArtefact,
-                hyperParameters = snapshot.hyperParameters
+                hyperParameters = snapshot.hyperParameters,
+                beslissingsdrempel = snapshot.beslissingsdrempel
             )
         }
     }

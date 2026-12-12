@@ -6,6 +6,8 @@ import io.pieterswillens.poc.domain.email.detectiekenmerken.ExtractieResult
 import io.pieterswillens.poc.domain.risicomodel.standaardisatie.StandardisatieParameter
 import io.pieterswillens.poc.testdoubles.risicomodel.MockRisicoscoreCalculator
 import io.pieterswillens.poc.testdoubles.risicomodel.RisicomodelTestBuilder
+import io.pieterswillens.poc.vocabulary.EmailAard
+import io.pieterswillens.poc.vocabulary.risicomodel.Risicoscore
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.within
 import org.junit.jupiter.api.DisplayName
@@ -91,6 +93,16 @@ class RisicomodelBeoordelingTest {
             A4_AANTAL_VERSCHILLENDE_DOMEINEN,
             A1_FROM_WIJKT_AF_VAN_REPLY_TO
         )
+    }
+
+    @Test
+    fun `when beoordeeld then the beslissingsdrempel of the risicomodel predicts the emailAard`() {
+        val strengRisicomodel = RisicomodelTestBuilder().with(beslissingsdrempel = Beslissingsdrempel(0.8)).build()
+        risicoscoreCalculator.scoreToReturn(Risicoscore(0.6))
+
+        val beoordeling = strengRisicomodel.beoordeel(profiel(), risicoscoreCalculator)
+
+        assertThat(beoordeling.voorspeldeAard).isEqualTo(EmailAard.LEGITIEM)
     }
 
     private fun profiel(vararg resultaten: Pair<DetectiekenmerkId, ExtractieResult>) =

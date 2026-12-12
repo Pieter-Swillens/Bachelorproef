@@ -8,14 +8,11 @@ import io.pieterswillens.poc.vocabulary.risicomodel.UitlegTekortkomingReden
 
 data class Risicobeoordeling(
     val score: Risicoscore,
-    val bijdragendeKenmerken: List<BijdragendKenmerk>
+    val bijdragendeKenmerken: List<BijdragendKenmerk>,
+    val beslissingsdrempel: Beslissingsdrempel
 ) {
     val voorspeldeAard: EmailAard
-        get() = if (score.value >= BESLISSINGSDREMPEL) EmailAard.PHISHING else EmailAard.LEGITIEM
-
-    companion object {
-        const val BESLISSINGSDREMPEL = 0.5
-    }
+        get() = beslissingsdrempel.voorspelEmailAard(score)
 }
 
 data class BijdragendKenmerk(

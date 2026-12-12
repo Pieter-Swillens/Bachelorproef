@@ -29,6 +29,12 @@ class TrainRisicomodelCliPresenter(
         exitCode = ExitCode.MISLUKT
     }
 
+    override fun geenModelVoldoetAanPrestatieEisen() {
+        LOGGER.info("Risicomodel kan niet worden getrained - geen enkel model voldoet aan de prestatie-eisen.")
+        err.println("Geen enkel model haalt de vereiste prestaties (te veel false positives of te weinig herkende phishing). Er werd geen nieuw model bewaard.")
+        exitCode = ExitCode.MISLUKT
+    }
+
     companion object {
         private val LOGGER = LoggerFactory.getLogger(TrainRisicomodelPresenter::class.java)
     }

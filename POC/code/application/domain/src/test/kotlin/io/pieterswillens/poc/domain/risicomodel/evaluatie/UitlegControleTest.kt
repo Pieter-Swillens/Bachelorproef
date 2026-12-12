@@ -4,6 +4,7 @@ import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId
 import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId.A1_FROM_WIJKT_AF_VAN_REPLY_TO
 import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN
 import io.pieterswillens.poc.domain.email.detectiekenmerken.ExtractieResult
+import io.pieterswillens.poc.domain.risicomodel.Beslissingsdrempel
 import io.pieterswillens.poc.domain.risicomodel.BijdragendKenmerk
 import io.pieterswillens.poc.domain.risicomodel.EvaluatieData
 import io.pieterswillens.poc.domain.risicomodel.Risicobeoordeling
@@ -122,6 +123,7 @@ class UitlegControleTest {
 
     private fun aBeoordeling(vararg bijdragen: Pair<DetectiekenmerkId, ExtractieResult>) = Risicobeoordeling(
         score = Risicoscore(0.5),
-        bijdragendeKenmerken = bijdragen.map { (kenmerk, resultaat) -> BijdragendKenmerk(kenmerk, bijdrage = 1.0, resultaat = resultaat) }
+        bijdragendeKenmerken = bijdragen.map { (kenmerk, resultaat) -> BijdragendKenmerk(kenmerk, bijdrage = 1.0, resultaat = resultaat) },
+        beslissingsdrempel = Beslissingsdrempel(0.5)
     )
 }

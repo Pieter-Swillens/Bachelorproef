@@ -38,6 +38,17 @@ class TrainRisicomodelCliTest: CliTest {
     }
 
     @Test
+    fun `when no model satisfies the prestatie-eisen`() {
+        context.trainRisicomodel.setNextAction(TestAction.NO_MODEL_SATISFIES_REQUIREMENTS)
+
+        val result = runCli(command)
+
+        assertThat(result.exitCode).isEqualTo(1)
+        assertThat(result.stdout).isEmpty()
+        assertThat(result.stderr).isEqualTo("Geen enkel model haalt de vereiste prestaties (te veel false positives of te weinig herkende phishing). Er werd geen nieuw model bewaard.")
+    }
+
+    @Test
     fun `when the command is unknown then the use case is not called`() {
         val result = runCli("$command-bestaat-niet")
 

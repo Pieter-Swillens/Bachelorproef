@@ -45,6 +45,10 @@ class TrainRisicoModelUseCase(
         override fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn() {
             this@asDomainPresenter.datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn()
         }
+
+        override fun geenModelVoldoetAanPrestatieEisen() {
+            this@asDomainPresenter.geenModelVoldoetAanPrestatieEisen()
+        }
     }
 }
 

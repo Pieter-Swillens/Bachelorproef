@@ -11,4 +11,5 @@ interface TrainRisicomodelPresenter: Presenter {
     fun risicoModelGetraind(risicoModelId: RisicomodelId)
     fun nogGeenDatasetAangemaakt()
     fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn()
+    fun geenModelVoldoetAanPrestatieEisen()
 }

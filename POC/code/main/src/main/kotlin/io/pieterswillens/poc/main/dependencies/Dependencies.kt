@@ -33,7 +33,7 @@ import io.pieterswillens.poc.use.cases.risicomodel.TrainRisicoModelUseCase
 internal object Dependencies {
 
     /* --- CONFIGS --- */
-    private val tribuoConfigProperties = TribuoConfigProperties()
+    private val tribuoConfigProperties = TribuoConfigProperties(minimumRecall = 0.55) // TODO: Remove temp recall once all detectiekenmerken are implemented
 
     /* --- REPOSITORIES & INFRA --- */
     private val eventHandlers = mutableListOf<EventHandler>()

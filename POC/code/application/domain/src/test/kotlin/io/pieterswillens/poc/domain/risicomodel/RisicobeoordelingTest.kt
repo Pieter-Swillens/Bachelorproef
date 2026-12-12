@@ -19,9 +19,14 @@ class RisicobeoordelingTest {
     @ArgumentsSource(TestParams::class)
     fun `when the risicoscore is compared with the beslissingsdrempel then the emailAard is predicted`(
         score: Double,
+        drempel: Double,
         verwachteAard: EmailAard
     ) {
-        val beoordeling = Risicobeoordeling(score = Risicoscore(score), bijdragendeKenmerken = emptyList())
+        val beoordeling = Risicobeoordeling(
+            score = Risicoscore(score),
+            bijdragendeKenmerken = emptyList(),
+            beslissingsdrempel = Beslissingsdrempel(drempel)
+        )
 
         assertThat(beoordeling.voorspeldeAard).isEqualTo(verwachteAard)
     }
@@ -32,12 +37,13 @@ class RisicobeoordelingTest {
             context: ExtensionContext
         ): Stream<out Arguments> {
             return Stream.of(
-                Arguments.of("0.0", EmailAard.LEGITIEM),
-                Arguments.of("0.49", EmailAard.LEGITIEM),
-                Arguments.of("0.5", EmailAard.PHISHING),
-                Arguments.of("0.99", EmailAard.PHISHING),
-                Arguments.of("1.0", EmailAard.PHISHING)
-
+                Arguments.of("0.0", "0.5", EmailAard.LEGITIEM),
+                Arguments.of("0.49", "0.5", EmailAard.LEGITIEM),
+                Arguments.of("0.5", "0.5", EmailAard.PHISHING),
+                Arguments.of("1.0", "0.5", EmailAard.PHISHING),
+                Arguments.of("0.6", "0.8", EmailAard.LEGITIEM),
+                Arguments.of("0.8", "0.8", EmailAard.PHISHING),
+                Arguments.of("0.3", "0.2", EmailAard.PHISHING)
             )
         }
     }

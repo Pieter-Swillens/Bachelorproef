@@ -13,4 +13,5 @@ class TrainRisicomodelTestPresenter: TrainRisicomodelPresenter {
 
     override fun nogGeenDatasetAangemaakt() = TestUtils.fail()
     override fun datasetBevatEmailsWaarvanDetectiekenmerkenNogNietBerekendZijn() = TestUtils.fail()
+    override fun geenModelVoldoetAanPrestatieEisen() = TestUtils.fail()
 }

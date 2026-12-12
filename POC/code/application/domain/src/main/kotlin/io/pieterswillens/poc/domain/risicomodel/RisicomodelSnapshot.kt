@@ -9,5 +9,6 @@ data class RisicomodelSnapshot(
     val standardisatieParameters: Map<DetectiekenmerkId, StandardisatieParameter>,
     val detectiekenmerkGewichten: Map<DetectiekenmerkId, Double>,
     val modelArtefact: ModelArtefact,
-    val hyperParameters: HyperParameters
+    val hyperParameters: HyperParameters,
+    val beslissingsdrempel: Beslissingsdrempel
 )

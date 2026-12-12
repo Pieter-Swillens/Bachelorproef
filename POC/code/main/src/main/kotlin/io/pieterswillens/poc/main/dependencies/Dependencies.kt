@@ -2,6 +2,7 @@ package io.pieterswillens.poc.main.dependencies
 
 import io.pieterswillens.poc.domain.EventHandler
 import io.pieterswillens.poc.domain.email.detectiekenmerken.*
+import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.MessageIdDomeinIsOngeldig
 import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.MessageIdDomeinWijktAfVanFromDomein
 import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.MessageIdIsOngeldigOpgebouwd
 import io.pieterswillens.poc.guava.adapter.GuavaRegistreerbaarDomeinService
@@ -74,7 +75,8 @@ internal object Dependencies {
             AantalKoppeltekensInFromDomein,
             AantalLabelsInFromDomein,
             MessageIdDomeinWijktAfVanFromDomein(registreerbaarDomeinService),
-            MessageIdIsOngeldigOpgebouwd
+            MessageIdIsOngeldigOpgebouwd,
+            MessageIdDomeinIsOngeldig(registreerbaarDomeinService)
         )
     )
 

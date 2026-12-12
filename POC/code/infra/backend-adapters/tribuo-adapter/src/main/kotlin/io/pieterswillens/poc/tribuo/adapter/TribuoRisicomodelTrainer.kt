@@ -112,6 +112,7 @@ class TribuoRisicomodelTrainer(
         "A12_AANTAL_LABELS_IN_FROM_DOMEIN" -> DetectiekenmerkId.A12_AANTAL_LABELS_IN_FROM_DOMEIN
         "B1_MESSAGE_ID_DOMEIN_WIJKT_AF_VAN_FROM_DOMEIN" -> DetectiekenmerkId.B1_MESSAGE_ID_DOMEIN_WIJKT_AF_VAN_FROM_DOMEIN
         "B2_MESSAGE_ID_IS_ONGELDIG_OPGEBOUWD" -> DetectiekenmerkId.B2_MESSAGE_ID_IS_ONGELDIG_OPGEBOUWD
+        "B3_MESSAGE_ID_DOMEIN_IS_ONGELDIG" -> DetectiekenmerkId.B3_MESSAGE_ID_DOMEIN_IS_ONGELDIG
         else -> error("Could not map $this to DetectiekenmerkId")
     }
 

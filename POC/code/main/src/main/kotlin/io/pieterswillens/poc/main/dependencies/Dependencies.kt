@@ -68,7 +68,8 @@ internal object Dependencies {
             TekensUitMeerdereAlfabettenInFromDomein,
             FromDomeinGeenGeldigRegistreerbaarDomein(registreerbaarDomeinService),
             LengteVanFromDomein,
-            AantalCijfersInFromDomein
+            AantalCijfersInFromDomein,
+            AantalKoppeltekensInFromDomein
         )
     )
 

@@ -69,7 +69,8 @@ internal object Dependencies {
             FromDomeinGeenGeldigRegistreerbaarDomein(registreerbaarDomeinService),
             LengteVanFromDomein,
             AantalCijfersInFromDomein,
-            AantalKoppeltekensInFromDomein
+            AantalKoppeltekensInFromDomein,
+            AantalLabelsInFromDomein
         )
     )
 

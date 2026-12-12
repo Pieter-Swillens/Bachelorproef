@@ -95,6 +95,7 @@ class TribuoRisicomodelTrainer(
         "A7_TEKENS_UIT_MEERDERE_ALFABETTEN_IN_FROM_DOMEIN" -> DetectiekenmerkId.A7_TEKENS_UIT_MEERDERE_ALFABETTEN_IN_FROM_DOMEIN
         "A8_FROM_DOMEIN_GEEN_GELDIG_REGISTREERBAAR_DOMEIN" -> DetectiekenmerkId.A8_FROM_DOMEIN_GEEN_GELDIG_REGISTREERBAAR_DOMEIN
         "A9_LENGTE_VAN_FROM_DOMEIN" -> DetectiekenmerkId.A9_LENGTE_VAN_FROM_DOMEIN
+        "A10_AANTAL_CIJFERS_IN_FROM_DOMEIN" -> DetectiekenmerkId.A10_AANTAL_CIJFERS_IN_FROM_DOMEIN
         else -> error("Could not map $this to DetectiekenmerkId")
     }
 

@@ -67,7 +67,8 @@ internal object Dependencies {
             MerknaamInDisplayNameMaarNietInDomein(registreerbaarDomeinService, merknaamService),
             TekensUitMeerdereAlfabettenInFromDomein,
             FromDomeinGeenGeldigRegistreerbaarDomein(registreerbaarDomeinService),
-            LengteVanFromDomein
+            LengteVanFromDomein,
+            AantalCijfersInFromDomein
         )
     )
 

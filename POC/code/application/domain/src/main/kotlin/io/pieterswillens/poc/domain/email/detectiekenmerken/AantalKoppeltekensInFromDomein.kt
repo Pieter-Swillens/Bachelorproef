@@ -9,6 +9,11 @@ object AantalKoppeltekensInFromDomein : Detectiekenmerk {
     override fun evaluate(email: Email): ExtractieResult {
         val domeinnaam = IDN.toUnicode(email.fromEmail.domeinnaam.value)
 
-        return ExtractieResult.Gemeten(domeinnaam.count { it == '-' })
+        val aantalKoppeltekens = domeinnaam.count { it == '-' }
+
+        return ExtractieResult.Gemeten(
+            waarde = aantalKoppeltekens,
+            bewijs = "Het domein van de afzender ($domeinnaam) bevat ${aantalKoppeltekens.metEenheid("koppelteken", "koppeltekens")}."
+        )
     }
 }

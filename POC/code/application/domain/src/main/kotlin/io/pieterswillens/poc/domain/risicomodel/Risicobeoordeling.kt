@@ -21,8 +21,7 @@ data class BijdragendKenmerk(
     val resultaat: ExtractieResult
 ) {
     fun uitlegTekortkoming(): UitlegTekortkomingReden? = when (resultaat) {
-        is ExtractieResult.Afwijkend -> if (resultaat.bewijs.isBlank()) UitlegTekortkomingReden.GEEN_CONCREET_BEWIJS else null
-        is ExtractieResult.Gemeten -> UitlegTekortkomingReden.GEEN_CONCREET_BEWIJS
+        is ExtractieResult.Vastgesteld -> if (resultaat.bewijs.isBlank()) UitlegTekortkomingReden.GEEN_CONCREET_BEWIJS else null
         ExtractieResult.NietAfwijkend, ExtractieResult.NietBepaalbaar -> UitlegTekortkomingReden.KENMERK_NIET_VASTGESTELD
     }
 }

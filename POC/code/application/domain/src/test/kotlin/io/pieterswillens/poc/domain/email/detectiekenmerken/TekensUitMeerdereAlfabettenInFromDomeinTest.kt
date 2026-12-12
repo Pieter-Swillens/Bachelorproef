@@ -28,7 +28,7 @@ class TekensUitMeerdereAlfabettenInFromDomeinTest {
         fun `then extractor should report Gemeten with waarde 1`(domeinnaam: String) {
             val result = extractor.evaluate(anEmailFrom("info@$domeinnaam"))
 
-            assertThat(result).isEqualTo(ExtractieResult.Gemeten(1))
+            assertThat(result).isInstanceOfSatisfying(ExtractieResult.Gemeten::class.java) { assertThat(it.waarde).isEqualTo(1) }
         }
     }
 
@@ -40,7 +40,7 @@ class TekensUitMeerdereAlfabettenInFromDomeinTest {
         fun `then extractor should report Gemeten with the amount of different alfabetten`(domeinnaam: String, expectedWaarde: Int) {
             val result = extractor.evaluate(anEmailFrom("info@$domeinnaam"))
 
-            assertThat(result).isEqualTo(ExtractieResult.Gemeten(expectedWaarde))
+            assertThat(result).isInstanceOfSatisfying(ExtractieResult.Gemeten::class.java) { assertThat(it.waarde).isEqualTo(expectedWaarde) }
         }
     }
 
@@ -62,7 +62,7 @@ class TekensUitMeerdereAlfabettenInFromDomeinTest {
 
             val result = extractor.evaluate(email)
 
-            assertThat(result).isEqualTo(ExtractieResult.Gemeten(1))
+            assertThat(result).isInstanceOfSatisfying(ExtractieResult.Gemeten::class.java) { assertThat(it.waarde).isEqualTo(1) }
         }
     }
 
@@ -82,6 +82,17 @@ class TekensUitMeerdereAlfabettenInFromDomeinTest {
             .with(fromEmail = EmailAdres.from(emailAdres))
             .build()
     )
+
+    @Test
+    fun `then the bewijs names the from domein and what was measured`() {
+        val email = Email.fromSnapshot(
+            EmailSnapshotTestBuilder().with(fromEmail = EmailAdres.from("info@hogеnt.be")).build()
+        )
+
+        val result = extractor.evaluate(email) as ExtractieResult.Gemeten
+
+        assertThat(result.bewijs).isEqualTo("Het domein van de afzender (hogеnt.be) gebruikt tekens uit 2 alfabetten: Latin, Cyrillic.")
+    }
 
     class EenAlfabetTestParams : ArgumentsProvider {
         override fun provideArguments(

@@ -9,6 +9,11 @@ object AantalLabelsInFromDomein : Detectiekenmerk {
     override fun evaluate(email: Email): ExtractieResult {
         val domeinnaam = IDN.toUnicode(email.fromEmail.domeinnaam.value)
 
-        return ExtractieResult.Gemeten(domeinnaam.split(".").size)
+        val aantalLabels = domeinnaam.split(".").size
+
+        return ExtractieResult.Gemeten(
+            waarde = aantalLabels,
+            bewijs = "Het domein van de afzender ($domeinnaam) bestaat uit ${aantalLabels.metEenheid("deel", "delen")}."
+        )
     }
 }

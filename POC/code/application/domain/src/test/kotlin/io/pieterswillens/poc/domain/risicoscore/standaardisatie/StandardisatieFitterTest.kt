@@ -62,9 +62,9 @@ class StandardisatieFitterTest {
         private val detectiekenmerkId = DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN
 
         private val dataset: MutableList<Map<DetectiekenmerkId, ExtractieResult>> = mutableListOf(
-            mapOf(detectiekenmerkId to ExtractieResult.Gemeten(2)),
-            mapOf(detectiekenmerkId to ExtractieResult.Gemeten(4)),
-            mapOf(detectiekenmerkId to ExtractieResult.Gemeten(6))
+            mapOf(detectiekenmerkId to ExtractieResult.Gemeten(2, "bewijs")),
+            mapOf(detectiekenmerkId to ExtractieResult.Gemeten(4, "bewijs")),
+            mapOf(detectiekenmerkId to ExtractieResult.Gemeten(6, "bewijs"))
         )
 
         @Test
@@ -100,9 +100,9 @@ class StandardisatieFitterTest {
     internal inner class `when fitting a constant feature`{
         private val detectiekenmerkId = DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN
         private val dataset: MutableList<Map<DetectiekenmerkId, ExtractieResult>> = mutableListOf(
-            mapOf(detectiekenmerkId to ExtractieResult.Gemeten(2)),
-            mapOf(detectiekenmerkId to ExtractieResult.Gemeten(2)),
-            mapOf(detectiekenmerkId to ExtractieResult.Gemeten(2))
+            mapOf(detectiekenmerkId to ExtractieResult.Gemeten(2, "bewijs")),
+            mapOf(detectiekenmerkId to ExtractieResult.Gemeten(2, "bewijs")),
+            mapOf(detectiekenmerkId to ExtractieResult.Gemeten(2, "bewijs"))
         )
 
         @Test

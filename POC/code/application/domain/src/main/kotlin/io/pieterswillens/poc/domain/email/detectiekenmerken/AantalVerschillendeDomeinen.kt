@@ -13,9 +13,15 @@ class AantalVerschillendeDomeinen(private val registreerbaarDomeinService: Regis
         val replyTo = email.replyToEmail?.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
         val returnPath = email.returnPath?.toRegistreerbaarDomein() ?: return ExtractieResult.NietBepaalbaar
 
-        val result = setOf(from, replyTo, returnPath)
-        return ExtractieResult.Gemeten(result.size)
+        val domeinen = setOf(from, replyTo, returnPath)
+        return ExtractieResult.Gemeten(
+            waarde = domeinen.size,
+            bewijs = bewijsVoor(domeinen)
+        )
     }
+
+    private fun bewijsVoor(domeinen: Set<String>) =
+        "De afzender, het antwoordadres en het return-path gebruiken samen ${domeinen.size.metEenheid("domein", "verschillende domeinen")}: ${domeinen.joinToString()}."
 
     private fun EmailAdres.toRegistreerbaarDomein() = when (val response = registreerbaarDomeinService.bepaalRegistreerbaarDomein(this.domeinnaam)) {
         is BepaalRegistreerbaarDomeinResponse.Ok -> response.registreerbaarDomein

@@ -22,7 +22,7 @@ class KenmerkenprofielStandardiserTest {
             kenmerkenprofiel = mapOf(
                 A1_FROM_WIJKT_AF_VAN_REPLY_TO to ExtractieResult.Afwijkend("bewijs"),
                 A2_FROM_WIJKT_AF_VAN_RETURN_PATH to ExtractieResult.NietAfwijkend,
-                A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(3),
+                A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(3, "bewijs"),
             ),
             standardisatieMetrieken = standardisatieMetrieken
         )

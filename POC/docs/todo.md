@@ -19,7 +19,6 @@ Just checking if the path contains 'phishing' or 'legit' is just a quick and dir
 ## Services such as `InMemoryGeefTrainingsDatasetService` take in repositories, giving them direct acces to aggregates which should not be possible.
 
 ## Evaluatie & beoordeling
-- `AantalVerschillendeDomeinen` levert een `ExtractieResult.Gemeten` zonder bewijs. Draagt dit kenmerk bij aan een risicoscore, dan faalt de uitlegcontrole (`GEEN_CONCREET_BEWIJS`). Oplossing: dit kenmerk concreet bewijs laten aanleveren (bv. de lijst van afwijkende domeinen).
 - `Risicomodel` onthoudt niet op welke dataset het getraind werd. `evalueer` gebruikt de evaluatieset van de meest recente dataset: na `mkdataset` met een andere seed zonder opnieuw te trainen lekt trainingsdata in de evaluatieset. Oplossing: `DatasetId` bewaren in `Risicomodel`.
 - Zowel evalueer api als beoordeel api exposen een kenmerk als string.
 

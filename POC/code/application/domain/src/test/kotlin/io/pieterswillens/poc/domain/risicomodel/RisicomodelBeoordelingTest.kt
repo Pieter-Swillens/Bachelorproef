@@ -84,7 +84,7 @@ class RisicomodelBeoordelingTest {
         val beoordeling = risicomodel.beoordeel(
             profiel(
                 A1_FROM_WIJKT_AF_VAN_REPLY_TO to ExtractieResult.Afwijkend("bewijs"),
-                A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(3)
+                A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(3, "bewijs")
             ),
             risicoscoreCalculator
         )

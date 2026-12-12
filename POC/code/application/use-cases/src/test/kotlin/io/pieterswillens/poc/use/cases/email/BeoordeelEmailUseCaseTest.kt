@@ -7,6 +7,7 @@ import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId
 import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId.A1_FROM_WIJKT_AF_VAN_REPLY_TO
 import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN
 import io.pieterswillens.poc.domain.email.detectiekenmerken.ExtractieResult
+import io.pieterswillens.poc.domain.risicomodel.standaardisatie.StandardisatieParameter
 import io.pieterswillens.poc.testdoubles.TestUtils
 import io.pieterswillens.poc.testdoubles.email.MockDetectiekenmerken
 import io.pieterswillens.poc.testdoubles.email.StubbedEmailParser
@@ -87,7 +88,13 @@ class BeoordeelEmailUseCaseTest {
 
         @BeforeEach
         fun setUp() {
-            detectiekenmerken.kenmerkenProfiel = mapOf(A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(3))
+            risicomodelRepository.save(
+                RisicomodelTestBuilder().with(
+                    standardisatieParameters = DetectiekenmerkId.entries.associateWith { StandardisatieParameter(gemiddelde = 1.0, standaardafwijking = 1.0) },
+                    detectiekenmerkGewichten = DetectiekenmerkId.entries.associateWith { -1.0 }
+                ).build()
+            )
+            detectiekenmerken.kenmerkenProfiel = mapOf(A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.NietAfwijkend)
 
             useCase.execute(BeoordeelEmailCommand(rawEmail.content), this)
         }
@@ -95,6 +102,28 @@ class BeoordeelEmailUseCaseTest {
         @Test
         fun `then the kenmerk is presented without bewijs`() {
             assertThat(presentedUitleg).containsExactly(Uitlegpunt(kenmerk = A4_AANTAL_VERSCHILLENDE_DOMEINEN.name, bewijs = null))
+        }
+
+        override fun risicoscoreBepaald(risicoscore: Risicoscore, uitleg: List<Uitlegpunt>) {
+            this.presentedUitleg = uitleg
+        }
+    }
+
+    @Nested
+    internal inner class `when a contributing kenmerk is gemeten`: FailingBeoordeelEmailPresenter() {
+
+        private lateinit var presentedUitleg: List<Uitlegpunt>
+
+        @BeforeEach
+        fun setUp() {
+            detectiekenmerken.kenmerkenProfiel = mapOf(A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(3, "3 domeinen"))
+
+            useCase.execute(BeoordeelEmailCommand(rawEmail.content), this)
+        }
+
+        @Test
+        fun `then the kenmerk is presented with its bewijs`() {
+            assertThat(presentedUitleg).containsExactly(Uitlegpunt(kenmerk = A4_AANTAL_VERSCHILLENDE_DOMEINEN.name, bewijs = "3 domeinen"))
         }
 
         override fun risicoscoreBepaald(risicoscore: Risicoscore, uitleg: List<Uitlegpunt>) {

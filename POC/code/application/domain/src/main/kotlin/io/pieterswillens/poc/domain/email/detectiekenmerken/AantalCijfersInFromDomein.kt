@@ -9,6 +9,12 @@ object AantalCijfersInFromDomein : Detectiekenmerk {
     override fun evaluate(email: Email): ExtractieResult {
         val domeinnaam = IDN.toUnicode(email.fromEmail.domeinnaam.value)
 
-        return ExtractieResult.Gemeten(domeinnaam.count { it.isDigit() })
+        val aantalCijfers = domeinnaam.count { it.isDigit() }
+
+        return ExtractieResult.Gemeten(
+            waarde = aantalCijfers,
+            bewijs = "Het domein van de afzender ($domeinnaam) bevat ${aantalCijfers.metEenheid("cijfer", "cijfers")}."
+        )
     }
+
 }

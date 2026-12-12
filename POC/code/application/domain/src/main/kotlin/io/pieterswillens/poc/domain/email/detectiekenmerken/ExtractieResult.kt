@@ -1,9 +1,13 @@
 package io.pieterswillens.poc.domain.email.detectiekenmerken
 
 sealed interface ExtractieResult {
+    sealed interface Vastgesteld: ExtractieResult {
+        val bewijs: String
+    }
+
     data object NietAfwijkend: ExtractieResult
-    data class Afwijkend(val bewijs: String): ExtractieResult
-    data class Gemeten(val waarde: Int): ExtractieResult
+    data class Afwijkend(override val bewijs: String): Vastgesteld
+    data class Gemeten(val waarde: Int, override val bewijs: String): Vastgesteld
     data object NietBepaalbaar: ExtractieResult
 
     fun toModelWaarde(): Double? {

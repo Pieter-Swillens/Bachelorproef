@@ -14,9 +14,17 @@ object TekensUitMeerdereAlfabettenInFromDomein : Detectiekenmerk {
         return if (alfabetten.isEmpty()) {
             ExtractieResult.NietBepaalbaar
         } else {
-            ExtractieResult.Gemeten(alfabetten.size)
+            ExtractieResult.Gemeten(
+                waarde = alfabetten.size,
+                bewijs = bewijsVoor(email.fromEmail.domeinnaam, alfabetten)
+            )
         }
     }
+
+    private fun bewijsVoor(domeinnaam: EmailAdres.Domeinnaam, alfabetten: Set<UnicodeScript>) =
+        "Het domein van de afzender (${IDN.toUnicode(domeinnaam.value)}) gebruikt tekens uit ${alfabetten.size.metEenheid("alfabet", "alfabetten")}: ${alfabetten.joinToString { it.leesbareNaam() }}."
+
+    private fun UnicodeScript.leesbareNaam() = name.lowercase().replaceFirstChar { it.uppercase() }
 
     private fun EmailAdres.Domeinnaam.alfabetten(): Set<UnicodeScript> =
         IDN.toUnicode(value)

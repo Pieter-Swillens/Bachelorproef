@@ -9,6 +9,11 @@ object LengteVanFromDomein : Detectiekenmerk {
     override fun evaluate(email: Email): ExtractieResult {
         val domeinnaam = IDN.toUnicode(email.fromEmail.domeinnaam.value)
 
-        return ExtractieResult.Gemeten(domeinnaam.codePointCount(0, domeinnaam.length))
+        val lengte = domeinnaam.codePointCount(0, domeinnaam.length)
+
+        return ExtractieResult.Gemeten(
+            waarde = lengte,
+            bewijs = "Het domein van de afzender ($domeinnaam) is ${lengte.metEenheid("teken", "tekens")} lang."
+        )
     }
 }

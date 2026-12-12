@@ -37,7 +37,7 @@ class ExtractieResultModelValueTest {
     @Test
     fun `when result is Gemeten then the value modelValue is gemeten value`() {
         val gemetenWaarde = 11
-        val extractieResult = ExtractieResult.Gemeten(gemetenWaarde)
+        val extractieResult = ExtractieResult.Gemeten(gemetenWaarde, "bewijs")
 
         val modelValue = extractieResult.toModelWaarde()
 

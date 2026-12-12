@@ -49,9 +49,9 @@ class TrainingsDataStandardiserTest {
     internal inner class `when receiving a set of TrainingsData containing Gemeten ExtractieResults`{
 
         val rawData = listOf(
-            mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(2)),
-            mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(4)),
-            mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(6))
+            mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(2, "bewijs")),
+            mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(4, "bewijs")),
+            mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(6, "bewijs"))
         )
         val standardisationMetrics = StandardisatieFitter.fit(rawData)
 
@@ -76,9 +76,9 @@ class TrainingsDataStandardiserTest {
     internal inner class `when receiving a set of TrainingsData containing a NietBepaalbaarKenmerk`{
 
         val rawData = listOf(
-            mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(2)),
-            mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(4)),
-            mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(6)),
+            mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(2, "bewijs")),
+            mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(4, "bewijs")),
+            mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(6, "bewijs")),
             mapOf(DetectiekenmerkId.A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.NietBepaalbaar)
         )
         val standardisationMetrics = StandardisatieFitter.fit(rawData)

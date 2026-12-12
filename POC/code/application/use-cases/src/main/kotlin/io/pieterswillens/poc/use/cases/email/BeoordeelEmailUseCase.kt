@@ -47,7 +47,7 @@ class BeoordeelEmailUseCase(
 
     private fun BijdragendKenmerk.toUitlegpunt() = Uitlegpunt(
         kenmerk = kenmerk.name,
-        bewijs = (resultaat as? ExtractieResult.Afwijkend)?.bewijs
+        bewijs = (resultaat as? ExtractieResult.Vastgesteld)?.bewijs
     )
 }
 

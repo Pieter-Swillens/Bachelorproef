@@ -70,13 +70,23 @@ class UitlegControleTest {
     }
 
     @Test
-    fun `when a contributing kenmerk is only gemeten then it does not refer to concrete bewijs`() {
+    fun `when a contributing kenmerk is gemeten without bewijs then it does not refer to concrete bewijs`() {
         val controle = UitlegControle.controleer(
-            mapOf(aMail("a.eml") to aBeoordeling(A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(3))),
+            mapOf(aMail("a.eml") to aBeoordeling(A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(3, bewijs = ""))),
             Seed.DEFAULT
         )
 
         assertThat(controle.tekortkomingen.map { it.reden }).containsExactly(UitlegTekortkomingReden.GEEN_CONCREET_BEWIJS)
+    }
+
+    @Test
+    fun `when a contributing kenmerk is gemeten with bewijs then there is no tekortkoming`() {
+        val controle = UitlegControle.controleer(
+            mapOf(aMail("a.eml") to aBeoordeling(A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(3, "bewijs"))),
+            Seed.DEFAULT
+        )
+
+        assertThat(controle.tekortkomingen).isEmpty()
     }
 
     @Test
@@ -116,7 +126,7 @@ class UitlegControleTest {
 
     private fun beoordelingenMetTekortkoming(aantal: Int): Map<EvaluatieData, Risicobeoordeling> =
         (1..aantal).associate {
-            aMail("email-$it.eml") to aBeoordeling(A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(it))
+            aMail("email-$it.eml") to aBeoordeling(A4_AANTAL_VERSCHILLENDE_DOMEINEN to ExtractieResult.Gemeten(it, bewijs = ""))
         }
 
     private fun aMail(bestandsnaam: String) = EvaluatieDataTestBuilder().with(bestandsnaam = bestandsnaam).build()

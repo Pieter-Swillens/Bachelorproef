@@ -6,6 +6,7 @@ import io.pieterswillens.poc.vocabulary.EmailAdres
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
@@ -33,8 +34,19 @@ class LengteVanFromDomeinTest {
 
             val result = extractor.evaluate(email)
 
-            assertThat(result).isEqualTo(ExtractieResult.Gemeten(expectedWaarde))
+            assertThat(result).isInstanceOfSatisfying(ExtractieResult.Gemeten::class.java) { assertThat(it.waarde).isEqualTo(expectedWaarde) }
         }
+    }
+
+    @Test
+    fun `then the bewijs names the from domein and what was measured`() {
+        val email = Email.fromSnapshot(
+            EmailSnapshotTestBuilder().with(fromEmail = EmailAdres.from("info@hogent.be")).build()
+        )
+
+        val result = extractor.evaluate(email) as ExtractieResult.Gemeten
+
+        assertThat(result.bewijs).isEqualTo("Het domein van de afzender (hogent.be) is 9 tekens lang.")
     }
 
     class TestParams : ArgumentsProvider {

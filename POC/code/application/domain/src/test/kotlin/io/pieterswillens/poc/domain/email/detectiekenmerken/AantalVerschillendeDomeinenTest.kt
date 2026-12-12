@@ -8,6 +8,7 @@ import io.pieterswillens.poc.vocabulary.EmailAdres
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
@@ -40,6 +41,19 @@ class AantalVerschillendeDomeinenTest {
                 assertThat(it.waarde).isEqualTo(expectedWaarde)
             }
         }
+    }
+
+    @Test
+    fun `then the bewijs lists the different registreerbare domeinen`() {
+        val snapshot = EmailSnapshotTestBuilder().with(
+            fromEmail = EmailAdres.from("info@student.hogent.be"),
+            replyToEmail = EmailAdres.from("info@gmail.com"),
+            returnPathEmail = EmailAdres.from("info@hogent.be")
+        ).build()
+
+        val result = extractor.evaluate(Email.fromSnapshot(snapshot)) as ExtractieResult.Gemeten
+
+        assertThat(result.bewijs).isEqualTo("De afzender, het antwoordadres en het return-path gebruiken samen 2 verschillende domeinen: hogent.be, gmail.com.")
     }
 
     @Nested

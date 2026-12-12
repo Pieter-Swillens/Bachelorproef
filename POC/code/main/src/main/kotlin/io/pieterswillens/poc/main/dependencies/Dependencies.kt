@@ -64,7 +64,9 @@ internal object Dependencies {
             ReplyToWijktAfVanReturnPath(registreerbaarDomeinService),
             AantalVerschillendeDomeinen(registreerbaarDomeinService),
             DisplayNameWijktAfVanAdres,
-            MerknaamInDisplayNameMaarNietInDomein(registreerbaarDomeinService, merknaamService)
+            MerknaamInDisplayNameMaarNietInDomein(registreerbaarDomeinService, merknaamService),
+            TekensUitMeerdereAlfabettenInFromDomein,
+            FromDomeinGeenGeldigRegistreerbaarDomein(registreerbaarDomeinService)
         )
     )
 

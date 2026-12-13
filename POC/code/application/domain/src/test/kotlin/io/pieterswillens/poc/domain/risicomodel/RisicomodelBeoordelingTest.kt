@@ -69,14 +69,13 @@ class RisicomodelBeoordelingTest {
     }
 
     @Test
-    fun `when a kenmerk with a negative weight is niet afwijkend then it contributes to the risicoscore`() {
+    fun `when a kenmerk with a negative weight raises the risicoscore then it is not part of the uitleg`() {
         val beoordeling = risicomodel.beoordeel(
             profiel(A2_FROM_WIJKT_AF_VAN_RETURN_PATH to ExtractieResult.NietAfwijkend),
             risicoscoreCalculator
         )
 
-        assertThat(beoordeling.bijdragendeKenmerken.single().kenmerk).isEqualTo(A2_FROM_WIJKT_AF_VAN_RETURN_PATH)
-        assertThat(beoordeling.bijdragendeKenmerken.single().resultaat).isEqualTo(ExtractieResult.NietAfwijkend)
+        assertThat(beoordeling.bijdragendeKenmerken).isEmpty()
     }
 
     @Test

@@ -82,7 +82,7 @@ class BeoordeelEmailUseCaseTest {
     }
 
     @Nested
-    internal inner class `when a contributing kenmerk has no bewijs`: FailingBeoordeelEmailPresenter() {
+    internal inner class `when the only kenmerk that raises the score has a negative weight`: FailingBeoordeelEmailPresenter() {
 
         private lateinit var presentedUitleg: List<Uitlegpunt>
 
@@ -100,8 +100,8 @@ class BeoordeelEmailUseCaseTest {
         }
 
         @Test
-        fun `then the kenmerk is presented without bewijs`() {
-            assertThat(presentedUitleg).containsExactly(Uitlegpunt(kenmerk = A4_AANTAL_VERSCHILLENDE_DOMEINEN.name, bewijs = null))
+        fun `then it is not presented in the uitleg`() {
+            assertThat(presentedUitleg).isEmpty()
         }
 
         override fun risicoscoreBepaald(risicoscore: Risicoscore, uitleg: List<Uitlegpunt>) {

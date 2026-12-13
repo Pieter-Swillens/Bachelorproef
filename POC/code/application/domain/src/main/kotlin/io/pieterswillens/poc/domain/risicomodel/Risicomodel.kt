@@ -61,12 +61,28 @@ class Risicomodel private constructor(
         gestandaardiseerdKenmerkenprofiel: Map<DetectiekenmerkId, Double>
     ): List<BijdragendKenmerk> {
         return gestandaardiseerdKenmerkenprofiel
-            .mapNotNull { (kenmerk, zScore) ->
-                val gewicht = detectiekenmerkGewichten[kenmerk] ?: return@mapNotNull null
-                val bijdrage = gewicht * zScore
-                if (bijdrage > 0.0) BijdragendKenmerk(kenmerk, bijdrage, kenmerkenprofiel.getValue(kenmerk)) else null
-            }
+            .mapNotNull { (kenmerk, zScore) -> kenmerk.asBijdragendKenmerk(zScore, kenmerkenprofiel) }
             .sortedByDescending { it.bijdrage }
+    }
+
+    fun DetectiekenmerkId.asBijdragendKenmerk(
+        zScore: Double,
+        kenmerkenprofiel: Map<DetectiekenmerkId, ExtractieResult>
+    ): BijdragendKenmerk? {
+        val gewicht = detectiekenmerkGewichten[this] ?: return null
+        val bijdrageAanRisicoscore = gewicht * zScore
+
+        val heeftGeenPositiefGewicht = gewicht <= 0.0
+        val draagtNietPositiefBijAanRisicoscore = bijdrageAanRisicoscore <= 0.0
+        if (heeftGeenPositiefGewicht || draagtNietPositiefBijAanRisicoscore) {
+            return null
+        }
+
+        return BijdragendKenmerk(
+            kenmerk = this,
+            bijdrage = bijdrageAanRisicoscore,
+            resultaat = kenmerkenprofiel.getValue(this)
+        )
     }
 
     companion object {
@@ -114,7 +130,6 @@ class Risicomodel private constructor(
                 }
             }
         }
-
         fun fromSnapshot(snapshot: RisicomodelSnapshot): Risicomodel {
             return Risicomodel(
                 risicomodelId = snapshot.risicomodelId,

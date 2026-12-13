@@ -21,6 +21,3 @@ Just checking if the path contains 'phishing' or 'legit' is just a quick and dir
 ## Evaluatie & beoordeling
 - `Risicomodel` onthoudt niet op welke dataset het getraind werd. `evalueer` gebruikt de evaluatieset van de meest recente dataset: na `mkdataset` met een andere seed zonder opnieuw te trainen lekt trainingsdata in de evaluatieset. Oplossing: `DatasetId` bewaren in `Risicomodel`.
 - Zowel evalueer api als beoordeel api exposen een kenmerk als string.
-
-## BEVINDINGEN
-- Een kenmerk met een negatief gewicht dat `NietAfwijkend` is, draagt positief bij aan de score maar is niet 'vastgesteld' in de e-mail. De uitlegcontrole rapporteert dit als `KENMERK_NIET_VASTGESTELD`.

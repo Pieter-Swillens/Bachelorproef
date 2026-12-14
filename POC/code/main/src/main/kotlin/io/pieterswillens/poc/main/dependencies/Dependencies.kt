@@ -4,6 +4,7 @@ import io.pieterswillens.poc.domain.EventHandler
 import io.pieterswillens.poc.domain.email.detectiekenmerken.*
 import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.*
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.AantalUniekeUrls
+import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaalAantalPuntenInHost
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaalAantalSubdomeinen
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaleUrlLengte
 import io.pieterswillens.poc.guava.adapter.GuavaRegistreerbaarDomeinService
@@ -83,7 +84,8 @@ internal object Dependencies {
             ReceivedTijdstempelsZijnNietMonotoon,
             AantalUniekeUrls,
             MaximaleUrlLengte,
-            MaximaalAantalSubdomeinen(registreerbaarDomeinService)
+            MaximaalAantalSubdomeinen(registreerbaarDomeinService),
+            MaximaalAantalPuntenInHost
         )
     )
 

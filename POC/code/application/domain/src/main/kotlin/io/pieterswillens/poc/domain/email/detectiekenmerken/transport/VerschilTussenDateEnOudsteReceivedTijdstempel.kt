@@ -4,10 +4,8 @@ import io.pieterswillens.poc.domain.email.Email
 import io.pieterswillens.poc.domain.email.detectiekenmerken.Detectiekenmerk
 import io.pieterswillens.poc.domain.email.detectiekenmerken.DetectiekenmerkId
 import io.pieterswillens.poc.domain.email.detectiekenmerken.ExtractieResult
-import io.pieterswillens.poc.domain.email.detectiekenmerken.metEenheid
+import io.pieterswillens.poc.domain.email.detectiekenmerken.alsLeesbareDuur
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.DurationUnit
 
@@ -32,11 +30,5 @@ object VerschilTussenDateEnOudsteReceivedTijdstempel : Detectiekenmerk {
         val richting = if (isPositive()) "vóór" else "ná"
 
         return "ligt ${absoluteValue.alsLeesbareDuur()} $richting"
-    }
-
-    private fun Duration.alsLeesbareDuur(): String = when {
-        this < 1.hours -> inWholeMinutes.toInt().metEenheid("minuut", "minuten")
-        this < 2.days -> "$inWholeHours uur"
-        else -> "$inWholeDays dagen"
     }
 }

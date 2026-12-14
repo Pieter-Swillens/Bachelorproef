@@ -76,7 +76,8 @@ internal object Dependencies {
             MessageIdIsOngeldigOpgebouwd,
             MessageIdDomeinIsOngeldig(registreerbaarDomeinService),
             AantalReceivedHeadersNaOpschoning,
-            VerschilTussenDateEnOudsteReceivedTijdstempel
+            VerschilTussenDateEnOudsteReceivedTijdstempel,
+            ReceivedTijdstempelsZijnNietMonotoon
         )
     )
 

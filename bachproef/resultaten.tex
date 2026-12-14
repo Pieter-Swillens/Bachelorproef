@@ -1,4 +1,357 @@
+% Automatisch gegenereerd door experiment/lib/report.py - niet met de hand aanpassen.
+% Vereist: \usepackage{booktabs,array,tikz,float}
 \chapter{Resultaten}%
 \label{ch:resultaten}
 
-TODO
+In dit hoofdstuk worden de resultaten van het experiment gerapporteerd. Het experiment werd uitgevoerd op 14 december 2026 en volgt de methodologie uit de voorgaande hoofdstukken. Eerst worden de resultaten getoetst aan de succescriteria uit de onderzoeksdoelstelling. Daarna komen de voorbereiding van de data, de kenmerken en hun gewichten, de training van het model, de classificatieprestaties op de testset en de kwaliteit van de uitleg aan bod. Tot slot worden de reproduceerbaarheid en de testomgeving besproken.
+
+\section{Samenvatting en toetsing aan de succescriteria}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} >{\raggedright\arraybackslash}p{0.371\linewidth} >{\raggedright\arraybackslash}p{0.124\linewidth} >{\raggedright\arraybackslash}p{0.265\linewidth} c @{}}
+        \toprule
+        \textbf{Succescriterium} & \textbf{Doel} & \textbf{Gemeten} & \textbf{Behaald} \\
+        \midrule
+        False-positive-rate & $\leq$ 3\% & 3,78\% (47 van 1244 legitieme e-mails) & nee \\
+        Precision & $\geq$ 95\% & 97,10\% (1572 van 1619 als phishing gemarkeerde e-mails) & ja \\
+        Uitleg: elk bijdragend kenmerk verwijst naar controleerbaar bewijs (steekproef van 50) & 0 tekortkomingen & 0 tekortkoming(en) bij 117 gecontroleerde bijdragen & ja \\
+        \bottomrule
+    \end{tabular*}
+    \caption[Toetsing aan de succescriteria]{\label{tab:resultaten-succescriteria}Toetsing aan de succescriteria uit de onderzoeksdoelstelling.}
+\end{table}
+
+Het onderzoek is volgens de vooropgestelde succescriteria niet geslaagd.
+
+\section{Voorbereiding van de data}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} >{\raggedright\arraybackslash}p{0.103\linewidth} >{\raggedright\arraybackslash}p{0.145\linewidth} >{\raggedright\arraybackslash}p{0.145\linewidth} >{\raggedright\arraybackslash}p{0.231\linewidth} >{\raggedright\arraybackslash}p{0.171\linewidth} @{}}
+        \toprule
+        \textbf{Klasse} & \textbf{Bestanden gevonden} & \textbf{Geregistreerd} & \textbf{Verworpen: Message-ID al aanwezig} & \textbf{Verworpen: niet te parsen} \\
+        \midrule
+        Legitiem & 4\,149 & 4\,146 & 0 & 3 \\
+        Phishing & 12\,864 & 8\,838 & 57 & 3\,969 \\
+        Totaal & 17\,013 & 12\,984 & 57 & 3\,972 \\
+        \bottomrule
+    \end{tabular*}
+    \caption{\label{tab:resultaten-registratie}Inlezen en registreren van de e-mails.}
+\end{table}
+
+\section{Kenmerkextractie}
+
+De onderstaande tabel toont voor elk kandidaat-kenmerk het gewicht dat het getrainde model eraan toekent (kenmerken gestandaardiseerd). Een gewicht van 0 betekent dat het kenmerk door L1-regularisatie uit het model werd verwijderd en dus niet bijdraagt aan de risicoscore.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l >{\raggedright\arraybackslash}p{0.58\linewidth} >{\raggedright\arraybackslash}p{0.3\linewidth} @{}}
+        \toprule
+        \textbf{ID} & \textbf{Kenmerk} & \textbf{Gewicht} \\
+        \midrule
+        \textbf{A1} & \texttt{From} wijkt af van \texttt{Reply-\allowbreak{}To} & 0,299 \\
+        \textbf{A2} & \texttt{From} wijkt af van \texttt{Return-\allowbreak{}Path} & $-$0,891 \\
+        \textbf{A3} & \texttt{Reply-\allowbreak{}To} wijkt af van \texttt{Return-\allowbreak{}Path} & 1,158 \\
+        \textbf{A4} & Aantal verschillende domeinen over A1--A3 & $-$0,860 \\
+        \textbf{A5} & Weergavenaam deelt geen token met het adres & 0,523 \\
+        \textbf{A6} & Merknaam in weergavenaam, maar niet in het domein & $-$0,113 \\
+        \textbf{A7} & Tekens uit meerdere alfabetten in het \texttt{From}-domein & 0 \\
+        \textbf{A8} & \texttt{From}-domein is geen geldig registreerbaar domein & 0,734 \\
+        \textbf{A9} & Lengte van het \texttt{From}-domein & 0,276 \\
+        \textbf{A10} & Cijfers in het \texttt{From}-domein & 2,705 \\
+        \textbf{A11} & Aantal koppeltekens in \texttt{From}-domein & 0,522 \\
+        \textbf{A12} & Labels in het \texttt{From}-domein & $-$0,248 \\
+        \textbf{B1} & Domein van \texttt{Message-\allowbreak{}ID} wijkt af van \texttt{From}-domein & 0,214 \\
+        \textbf{B2} & \texttt{Message-\allowbreak{}ID} ongeldig opgebouwd & 0,968 \\
+        \textbf{B3} & Domein van \texttt{Message-\allowbreak{}ID} is geen geldig domein & 0 \\
+        \textbf{B4} & Aantal \texttt{Received}-headers na opschoning & nog niet geïmplementeerd \\
+        \textbf{B5} & Verschil tussen \texttt{Date} en oudste \texttt{Received}-tijdstempel & nog niet geïmplementeerd \\
+        \textbf{B6} & \texttt{Received}-tijdstempels niet monotoon & nog niet geïmplementeerd \\
+        \textbf{C1} & Aantal unieke URL's & nog niet geïmplementeerd \\
+        \textbf{C2} & Maximale URL-lengte & nog niet geïmplementeerd \\
+        \textbf{C3} & Maximaal aantal subdomeinen & nog niet geïmplementeerd \\
+        \textbf{C4} & Maximaal aantal punten in de host & nog niet geïmplementeerd \\
+        \textbf{C5} & Maximaal aantal koppeltekens in de host & nog niet geïmplementeerd \\
+        \textbf{C6} & \texttt{@\allowbreak{}} in de URL & nog niet geïmplementeerd \\
+        \textbf{C7} & Verdachte woorden in host, pad of gebruikersinfo & nog niet geïmplementeerd \\
+        \textbf{C8} & Merknaam in URL buiten registreerbaar domein & nog niet geïmplementeerd \\
+        \textbf{C9} & Registreerbaar domein in private sectie PSL & nog niet geïmplementeerd \\
+        \textbf{C10} & Host is een IP-adres & nog niet geïmplementeerd \\
+        \textbf{C11} & Tekens uit meerdere alfabetten in de link-host & nog niet geïmplementeerd \\
+        \textbf{D1} & Link mismatch & nog niet geïmplementeerd \\
+        \textbf{D2} & Geëncodeerde host in \texttt{href} & nog niet geïmplementeerd \\
+        \textbf{D3} & Valse tooltip & nog niet geïmplementeerd \\
+        \bottomrule
+    \end{tabular*}
+    \caption[Kenmerken en gewichten]{\label{tab:kenmerken-gewichten}Kandidaat-kenmerken en hun gewicht in het getrainde model.}
+\end{table}
+
+\section{Training van het model}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} r r r r c c @{}}
+        \toprule
+        \textbf{cost} & \textbf{Drempel} & \textbf{FPR} & \textbf{Recall} & \textbf{Recall $\geq$ 55\%} & \textbf{Geselecteerd} \\
+        \midrule
+        0,01 & 0,833 & 0,65\% & 52,58\% & nee & nee \\
+        0,10 & 0,837 & 3,00\% & 58,93\% & ja & nee \\
+        1,00 & 0,837 & 3,00\% & 59,93\% & ja & nee \\
+        10,00 & 0,838 & 2,96\% & 59,96\% & ja & ja \\
+        100,00 & 0,837 & 3,00\% & 59,88\% & ja & nee \\
+        \bottomrule
+    \end{tabular*}
+    \caption[Resultaten van de cross-validation]{\label{tab:resultaten-crossvalidatie}Cross-validation op de trainingsset (5 folds): drempel en prestaties op de samengevoegde validatiescores, per cost-waarde.}
+\end{table}
+
+Deze uitvoering hanteert een minimale recall van 55\% in plaats van de 80\% uit de methodologie. Met de strengere waarde was er geen model dat aan de voorwaarden voldeed.
+
+\section{Evaluatie op de testset}
+
+Op de testset van 3\,895 e-mails (2\,651 phishing, 1\,244 legitiem) bedraagt de false-positive-rate 3,78\%, de precision 97,10\% en de recall 59,30\%. Het model hanteert hierbij een beslissingsdrempel van 0,838, die tijdens de training werd bepaald.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l r r @{}}
+        \toprule
+        \textbf{} & \textbf{Voorspeld phishing} & \textbf{Voorspeld legitiem} \\
+        \midrule
+        Werkelijk phishing & TP = 1\,572 & FN = 1\,079 \\
+        Werkelijk legitiem & FP = 47 & TN = 1\,197 \\
+        \bottomrule
+    \end{tabular*}
+    \caption[Confusionmatrix op de testset]{\label{tab:resultaten-confusionmatrix}Confusionmatrix op de testset (phishing is de positieve klasse; drempel 0,838).}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l r @{}}
+        \toprule
+        \textbf{Metriek} & \textbf{Waarde} \\
+        \midrule
+        False-positive-rate (FPR) & 3,78\% \\
+        Precision & 97,10\% \\
+        Recall & 59,30\% \\
+        Accuracy & 71,09\% \\
+        F1 & 73,63\% \\
+        \bottomrule
+    \end{tabular*}
+    \caption{\label{tab:resultaten-prestaties}Classificatieprestaties op de testset.}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+\begin{tikzpicture}[x=0.72pt,y=-0.72pt,font=\sffamily]
+\draw[color={rgb,255:red,51;green,51;blue,51},line width=0.7pt] (60.0,205.0) -- (505.0,205.0);
+\draw[color={rgb,255:red,51;green,51;blue,51},line width=0.7pt] (60.0,35.0) -- (60.0,205.0);
+\draw[color={rgb,255:red,51;green,51;blue,51},line width=0.7pt] (57.0,205.0) -- (60.0,205.0);
+\draw[color={rgb,255:red,221;green,221;blue,221},line width=0.4pt] (60.0,205.0) -- (505.0,205.0);
+\node[anchor=south east,inner sep=0pt] at (54.0,211.0) {\fontsize{6.5}{7.7}\selectfont 0};
+\draw[color={rgb,255:red,51;green,51;blue,51},line width=0.7pt] (57.0,188.4) -- (60.0,188.4);
+\draw[color={rgb,255:red,221;green,221;blue,221},line width=0.4pt] (60.0,188.4) -- (505.0,188.4);
+\node[anchor=south east,inner sep=0pt] at (54.0,194.4) {\fontsize{6.5}{7.7}\selectfont 1};
+\draw[color={rgb,255:red,51;green,51;blue,51},line width=0.7pt] (57.0,147.5) -- (60.0,147.5);
+\draw[color={rgb,255:red,221;green,221;blue,221},line width=0.4pt] (60.0,147.5) -- (505.0,147.5);
+\node[anchor=south east,inner sep=0pt] at (54.0,153.5) {\fontsize{6.5}{7.7}\selectfont 10};
+\draw[color={rgb,255:red,51;green,51;blue,51},line width=0.7pt] (57.0,94.4) -- (60.0,94.4);
+\draw[color={rgb,255:red,221;green,221;blue,221},line width=0.4pt] (60.0,94.4) -- (505.0,94.4);
+\node[anchor=south east,inner sep=0pt] at (54.0,100.4) {\fontsize{6.5}{7.7}\selectfont 100};
+\draw[color={rgb,255:red,51;green,51;blue,51},line width=0.7pt] (57.0,39.4) -- (60.0,39.4);
+\draw[color={rgb,255:red,221;green,221;blue,221},line width=0.4pt] (60.0,39.4) -- (505.0,39.4);
+\node[anchor=south east,inner sep=0pt] at (54.0,45.4) {\fontsize{6.5}{7.7}\selectfont 1000};
+\fill[color={rgb,255:red,76;green,114;blue,176}] (60.0,91.7) rectangle (70.6,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (71.1,178.7) rectangle (81.8,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (82.2,89.3) rectangle (92.9,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (93.4,171.8) rectangle (104.0,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (104.5,72.5) rectangle (115.1,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (115.6,138.5) rectangle (126.2,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (126.8,96.1) rectangle (137.4,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (137.9,134.4) rectangle (148.5,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (149.0,116.6) rectangle (159.6,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (160.1,126.0) rectangle (170.8,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (171.2,97.1) rectangle (181.9,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (182.4,121.2) rectangle (193.0,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (193.5,109.8) rectangle (204.1,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (204.6,129.8) rectangle (215.2,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (215.8,121.9) rectangle (226.4,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (226.9,119.1) rectangle (237.5,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (238.0,107.7) rectangle (248.6,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (249.1,108.5) rectangle (259.8,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (260.2,116.0) rectangle (270.9,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (271.4,110.8) rectangle (282.0,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (282.5,130.9) rectangle (293.1,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (293.6,123.5) rectangle (304.2,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (304.8,143.5) rectangle (315.4,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (315.9,120.5) rectangle (326.5,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (327.0,147.5) rectangle (337.6,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (338.1,109.8) rectangle (348.8,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (349.2,134.4) rectangle (359.9,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (360.4,98.5) rectangle (371.0,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (371.5,116.6) rectangle (382.1,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (382.6,81.1) rectangle (393.2,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (393.8,117.8) rectangle (404.4,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (404.9,72.1) rectangle (415.5,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (416.0,79.9) rectangle (426.6,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (427.1,71.5) rectangle (437.8,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (438.2,138.5) rectangle (448.9,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (449.4,84.3) rectangle (460.0,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (460.5,143.5) rectangle (471.1,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (471.6,84.9) rectangle (482.2,205.0);
+\fill[color={rgb,255:red,76;green,114;blue,176}] (482.8,152.3) rectangle (493.4,205.0);
+\fill[color={rgb,255:red,221;green,132;blue,82}] (493.9,35.0) rectangle (504.5,205.0);
+\node[anchor=south,inner sep=0pt] at (60.0,222.0) {\fontsize{6.5}{7.7}\selectfont 0,00};
+\node[anchor=south,inner sep=0pt] at (171.2,222.0) {\fontsize{6.5}{7.7}\selectfont 0,25};
+\node[anchor=south,inner sep=0pt] at (282.5,222.0) {\fontsize{6.5}{7.7}\selectfont 0,50};
+\node[anchor=south,inner sep=0pt] at (393.8,222.0) {\fontsize{6.5}{7.7}\selectfont 0,75};
+\node[anchor=south,inner sep=0pt] at (505.0,222.0) {\fontsize{6.5}{7.7}\selectfont 1,00};
+\draw[color={rgb,255:red,34;green,34;blue,34},line width=0.7pt,dash pattern=on 3pt off 2pt] (433.0,35.0) -- (433.0,205.0);
+\node[anchor=south,inner sep=0pt] at (282.5,240.0) {\fontsize{7.2}{8.6}\selectfont risicoscore (aantal e-mails, logaritmische schaal)};
+\fill[color={rgb,255:red,76;green,114;blue,176}] (70.0,8.0) rectangle (80.0,18.0);
+\node[anchor=south west,inner sep=0pt] at (84.0,20.0) {\fontsize{7.2}{8.6}\selectfont legitiem};
+\fill[color={rgb,255:red,221;green,132;blue,82}] (150.0,8.0) rectangle (160.0,18.0);
+\node[anchor=south west,inner sep=0pt] at (164.0,20.0) {\fontsize{7.2}{8.6}\selectfont phishing};
+\node[anchor=south west,inner sep=0pt] at (437.0,48.0) {\fontsize{6.5}{7.7}\selectfont drempel 0,838};
+\end{tikzpicture}
+    \caption[Verdeling van de risicoscores]{\label{fig:experiment-scoreverdeling}Verdeling van de risicoscores op de testset per werkelijke klasse.}
+\end{figure}
+
+\section{Kwaliteit van de uitleg}
+
+Uit de testset is met een vaste seed een steekproef van 50 e-mails getrokken. Daarin dragen 117 kenmerken bij aan een risicoscore. Voor elk daarvan is automatisch gecontroleerd of het kenmerk effectief in de e-mail is vastgesteld (waarheidsgetrouw) en naar een concreet bewijs verwijst (controleerbaar). De uitgangspunten suggestief en toegankelijk worden, conform de methodologie, niet getoetst.
+
+Er zijn geen tekortkomingen vastgesteld: de uitleg is waarheidsgetrouw en controleerbaar voor alle gecontroleerde kenmerken.
+
+Van de 50 e-mails uit de steekproef kregen er 42 een volledige uitleg: ze hebben minstens één bijdragend kenmerk en alle bijdragende kenmerken voldoen aan de uitgangspunten. Bij 0 e-mails is minstens één tekortkoming vastgesteld. Bij 8 e-mails draagt geen enkel kenmerk bij aan de risicoscore.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} >{\raggedright\arraybackslash}p{0.1\linewidth} >{\raggedright\arraybackslash}p{0.1\linewidth} >{\raggedright\arraybackslash}p{0.65\linewidth} @{}}
+        \toprule
+        \textbf{Kenmerk} & \textbf{Bijdrage} & \textbf{Bewijs uit de e-mail} \\
+        \midrule
+        \multicolumn{3}{@{}l}{\textbf{\texttt{sample-\allowbreak{}3353.\allowbreak{}eml}, risicoscore 0,891}} \\
+        A8 & 2,390 & \texttt{De afzender van de email (phishing@\allowbreak{}pot) gebruikt geen geldig registreerbaar domein:\allowbreak{} pot} \\
+        \midrule
+        \multicolumn{3}{@{}l}{\textbf{\texttt{sample-\allowbreak{}4631.\allowbreak{}eml}, risicoscore 0,618}} \\
+        A3 & 0,919 & \texttt{Het adres van de ontvanger van een antwoord (news@\allowbreak{}aichakandisha.\allowbreak{}com) komt niet overeen met de ontvanger van de foutmelding indien het de email niet afgeleverd kan worden (return0oMcdaSA@\allowbreak{}comet-\allowbreak{}sas.\allowbreak{}fr).\allowbreak{}} \\
+        A5 & 0,320 & \texttt{De naam van de afzender (Naomi ð) komt niet voor in het gebruikte email adres:\allowbreak{} newsmail@\allowbreak{}app3N.\allowbreak{}serenitepure.\allowbreak{}fr} \\
+        A1 & 0,216 & \texttt{De afzender van de email (newsmail@\allowbreak{}app3N.\allowbreak{}serenitepure.\allowbreak{}fr) is niet de ontvanger van je antwoord.\allowbreak{} Je antwoord wordt verstuurd naar:\allowbreak{} news@\allowbreak{}aichakandisha.\allowbreak{}com} \\
+        A10 & 0,162 & gemeten waarde 1: \texttt{Het domein van de afzender (app3N.\allowbreak{}serenitepure.\allowbreak{}fr) bevat 1 cijfer.\allowbreak{}} \\
+        B1 & 0,142 & \texttt{Het domein van de Message-\allowbreak{}ID (<0.\allowbreak{}0.\allowbreak{}0.\allowbreak{}8.\allowbreak{}1D93DA8285E667A.\allowbreak{}2479@\allowbreak{}peticone.\allowbreak{}com>) wijkt af van het From-\allowbreak{}domein (newsmail@\allowbreak{}app3N.\allowbreak{}serenitepure.\allowbreak{}fr).\allowbreak{}} \\
+        A9 & 0,062 & gemeten waarde 21: \texttt{Het domein van de afzender (app3N.\allowbreak{}serenitepure.\allowbreak{}fr) is 21 tekens lang.\allowbreak{}} \\
+        \midrule
+        \multicolumn{3}{@{}l}{\textbf{\texttt{sample-\allowbreak{}1764.\allowbreak{}eml}, risicoscore 0,990}} \\
+        A10 & 1,608 & gemeten waarde 2: \texttt{Het domein van de afzender (tyuihoopreal02.\allowbreak{}onmicrosoft.\allowbreak{}com) bevat 2 cijfers.\allowbreak{}} \\
+        A9 & 0,334 & gemeten waarde 30: \texttt{Het domein van de afzender (tyuihoopreal02.\allowbreak{}onmicrosoft.\allowbreak{}com) is 30 tekens lang.\allowbreak{}} \\
+        A5 & 0,320 & \texttt{De naam van de afzender (Online Casino Bonus Team) komt niet voor in het gebruikte email adres:\allowbreak{} hunter.\allowbreak{}hill@\allowbreak{}tyuihoopreal02.\allowbreak{}onmicrosoft.\allowbreak{}com} \\
+        B1 & 0,142 & \texttt{Het domein van de Message-\allowbreak{}ID (<CAEqZzqrzR\_\allowbreak{}1rpB7cfWda4v\allowbreak{}t6dqfL\_\allowbreak{}twPiiJ8YacRt\allowbreak{}msZM88cDQ@\allowbreak{}mail.\allowbreak{}gmail.\allowbreak{}com>) wijkt af van het From-\allowbreak{}domein (hunter.\allowbreak{}hill@\allowbreak{}tyuihoopreal02.\allowbreak{}onmicrosoft.\allowbreak{}com).\allowbreak{}} \\
+        \bottomrule
+    \end{tabular*}
+    \caption[Voorbeelden van uitleg]{\label{tab:resultaten-uitleg-voorbeelden}Voorbeelden van uitleg: de eerste drie phishingmails uit de steekproef, met hun bijdragende kenmerken.}
+\end{table}
+
+\begin{quote}\small De bewijsteksten zijn rechtstreeks uit publieke corpora overgenomen en kunnen adressen of domeinen van derden bevatten.\end{quote}
+
+\section{Reproduceerbaarheid en testomgeving}
+
+De resultaten van het experiment kunnen afhangen van de omgeving waarin het wordt uitgevoerd: de versies van het besturingssysteem, de Java-runtime, de bibliotheken en de datasets kunnen de uitkomst beïnvloeden. Opeenvolgende uitvoeringen op dezelfde machine, met dezelfde versies en dezelfde seed, horen daarentegen telkens dezelfde resultaten op te leveren. Daarom worden hieronder de maatregelen voor reproduceerbaarheid en de exacte versies van de testomgeving vastgelegd.
+
+\begin{itemize}
+    \item Datasets staan vast op een Git-commit.
+    \item De opsplitsing in trainings- en testset gebruikt een vaste seed na een deterministische sortering op bestandsnaam; de cross-validation gebruikt eveneens een vaste seed.
+    \item De JVM draait met vaste taal-, land-, tijdzone- en coderingsinstellingen (zie JVM-opties); de buildtool is vastgepind via de Gradle-wrapper en de versiecatalogus.
+\end{itemize}
+
+\subsection{Testomgeving}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} >{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.63\linewidth} @{}}
+        \toprule
+        \textbf{Onderdeel} & \textbf{Waarde} \\
+        \midrule
+        Besturingssysteem & macOS 27.0.1 (kernel 27.0.0, arm64) \\
+        OS-build / kernelversie & 26A434 Darwin Kernel Version 27.0.0: Tue Aug 11 21:05:48 PDT 2026; root:xnu-13432.1.9\textasciitilde{}1/RELEASE\_ARM64\_T6041 \\
+        Processor & Apple M4 Pro (14 cores) \\
+        Geheugen & 49\,152 MiB \\
+        Datum van uitvoering & 14 december 2026 \\
+        \bottomrule
+    \end{tabular*}
+    \caption{\label{tab:resultaten-hardware}Hardware en besturingssysteem.}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} >{\raggedright\arraybackslash}p{0.315\linewidth} >{\raggedright\arraybackslash}p{0.585\linewidth} @{}}
+        \toprule
+        \textbf{Onderdeel} & \textbf{Versie} \\
+        \midrule
+        Java-runtime & OpenJDK Runtime Environment 25.0.2+10-69 \\
+        JVM & OpenJDK 64-Bit Server VM 25.0.2+10-69 (Oracle Corporation) \\
+        Java-specificatie / vendor & 25 / Oracle Corporation \\
+        JVM-opties & \texttt{-\allowbreak{}Xmx4g -\allowbreak{}Dfile.\allowbreak{}encoding=UTF-\allowbreak{}8 -\allowbreak{}Dstdout.\allowbreak{}encoding=UTF-\allowbreak{}8 -\allowbreak{}Duser.\allowbreak{}language=en -\allowbreak{}Duser.\allowbreak{}country=US -\allowbreak{}Duser.\allowbreak{}timezone=UTC} \\
+        Standaardcodering / taal / tijdzone (in de JVM) & UTF-8 / en\_US / UTC \\
+        Kotlin (compiler volgens versiecatalogus) & 2.3.21 \\
+        Kotlin (runtime in de JVM) & 2.3.21 \\
+        Gradle (wrapper) & 9.3.0 \\
+        \bottomrule
+    \end{tabular*}
+    \caption{\label{tab:resultaten-software}Software en runtime.}
+\end{table}
+
+\subsection{Datasets}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} >{\raggedright\arraybackslash}p{0.156\linewidth} >{\raggedright\arraybackslash}p{0.355\linewidth} >{\raggedright\arraybackslash}p{0.355\linewidth} @{}}
+        \toprule
+        \textbf{} & \textbf{Phishing Pot} & \textbf{SpamAssassin Public Corpus} \\
+        \midrule
+        Rol & phishingmails (positieve klasse) & legitieme e-mails (easy\_ham en hard\_ham) \\
+        Repository & https://github.com/rf-peixoto/phishing\_pot.git & https://github.com/stdlib-js/datasets-spam-assassin.git \\
+        Commit & \texttt{9bd4695f987b\allowbreak{}79e67d72c3b2\allowbreak{}74aa91458b04\allowbreak{}1b52} & \texttt{5b9f4463de0f\allowbreak{}c01649e3379d\allowbreak{}de724d41057c\allowbreak{}8286} \\
+        Commitdatum & 2026-12-11T12:39:55-03:00 & 2026-11-02T02:34:03Z \\
+        Boomhash van de gebruikte map & \texttt{e85612fdb030\allowbreak{}cc420f599eba\allowbreak{}6b5690a67468\allowbreak{}8475} (email) & easy-ham-1: \texttt{9057dbcffc00\allowbreak{}cc08696294df\allowbreak{}b17beda81cbf\allowbreak{}967f}; easy-ham-2: \texttt{3813a6e131a9\allowbreak{}c9dab0959a50\allowbreak{}1ca8b525248c\allowbreak{}05ad}; hard-ham-1: \texttt{6399e8bd0209\allowbreak{}015a5b2ce08a\allowbreak{}7a60092fbf4f\allowbreak{}26b6} \\
+        Aantal bestanden gebruikt & 12\,864 & 4\,149 \\
+        \bottomrule
+    \end{tabular*}
+    \caption{\label{tab:resultaten-datasets}Herkomst en exacte versies van de datasets.}
+\end{table}
+
+Als referentielijst voor merknamen wordt de Tranco-lijst gebruikt\footfullcite{LePochat2019}. De onderstaande tabel geeft de exacte versie die in het proof of concept is opgenomen.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} >{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.63\linewidth} @{}}
+        \toprule
+        \textbf{Referentiegegeven} & \textbf{Waarde} \\
+        \midrule
+        Tranco-lijst (bestand in de repository) & 20261206.csv \\
+        SHA-256 van de Tranco-lijst & \texttt{0e309120d282\allowbreak{}d0b8e860f52d\allowbreak{}df9eecc6a721\allowbreak{}76f1f82094f2\allowbreak{}96e16804e33b\allowbreak{}bf23} \\
+        Aantal regels & 1\,000\,000 \\
+        \bottomrule
+    \end{tabular*}
+    \caption{\label{tab:resultaten-tranco}Referentielijst voor merknamen.}
+\end{table}

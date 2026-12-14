@@ -27,12 +27,19 @@ De training vertrekt van de kenmerkenprofielen van de trainingsset, die bij het 
 
     return when (val response = risicomodelTrainer.train(gestandardiseerdeTrainingsData)) {
         is RisicomodelTrainingResponse.Ok -> Risicomodel(
+            risicomodelId = RisicomodelId.createNew(),
             standardisatieParameters = standardisatieMetrieken,
             detectiekenmerkGewichten = response.gewichten,
             modelArtefact = response.artefact,
             hyperParameters = response.hyperParameters,
+            beslissingsdrempel = response.beslissingsdrempel
         )
+        RisicomodelTrainingResponse.GeenModelVoldoetAanPrestatieEisen -> {
+            presenter.geenModelVoldoetAanPrestatieEisen()
+            null
+        }
     }
+
   \end{minted}
   \caption[Verloop van de training]{Standaardisatie, training en samenstelling van het risicomodel.}
   \label{code:training-stappen}
@@ -101,15 +108,33 @@ Het uiteindelijke model wordt met de gekozen \emph{cost}-waarde op de volledige 
 \section{Beslissingsdrempel}
 \label{sec:training-drempel}
 
-De drempel is de score vanaf waar een e-mail als phishing wordt aangeduid. Ze ligt vast op 0,5 (Codefragment~\ref{code:beslissingsdrempel}) en wordt nog niet afgesteld. Het streefdoel van 3\% voor de FPR (sectie~\ref{sec:requirements}, R1) wordt daarom pas getoetst op de testset (Hoofdstuk~\ref{ch:evaluatie}), die uitsluitend wordt gebruikt om het eindresultaat te rapporteren.
+De beslissingsdrempel bepaalt vanaf welke risicoscore een e-mail als risicovol wordt aangeduid. Deze waarde wordt tijdens het trainingsproces bepaald op basis van de voorspellingen uit de cross-validation. Voor elke geteste waarde van de \emph{cost}-parameter wordt een geschikte beslissingsdrempel gezocht die voldoet aan de maximale FPR van 3\%.
+Indien geen enkele drempel aan de vooropgestelde FPR-vereiste voldoet, wordt voor de betreffende \emph{cost}-waarde geen kandidaat geselecteerd. Wanneer geen enkele geteste \emph{cost}-waarde een geschikte kandidaat oplevert, wordt bijgevolg geen model opgeleverd.
 
 \begin{listing}
-  \begin{minted}{kotlin}
-    val voorspeldeAard: EmailAard
-        get() = if (score.value >= BESLISSINGSDREMPEL) EmailAard.PHISHING else EmailAard.LEGITIEM
+    \begin{minted}{kotlin}
+        private const val MAXIMALE_FPR = 0.03
 
-    const val BESLISSINGSDREMPEL = 0.5
-  \end{minted}
-  \caption[Beslissingsdrempel]{De vaste beslissingsdrempel van 0,5.}
-  \label{code:beslissingsdrempel}
+        fun bepaal(validatiescores: List<Validatiescore>): Drempelkeuze? =
+            validatiescores
+                .map { Beslissingsdrempel(it.risicoscore.value) }
+                .sortedBy { it.value }
+                .firstNotNullOfOrNull { it.alsToegestaneKeuze(validatiescores) }
+
+        private fun Beslissingsdrempel.alsToegestaneKeuze(
+            validatiescores: List<Validatiescore>
+        ): Drempelkeuze? {
+            val confusionmatrix = Confusionmatrix.from(
+                validatiescores.map {
+                    Voorspelling(it.werkelijkeAard, voorspelEmailAard(it.risicoscore))
+                }
+            )
+            val fpr = confusionmatrix.fpr ?: return null
+            val recall = confusionmatrix.recall ?: return null
+
+            return if (fpr <= MAXIMALE_FPR) Drempelkeuze(this, fpr, recall) else null
+        }
+    \end{minted}
+    \caption[Selectie van de beslissingsdrempel]{De selectie van een beslissingsdrempel op basis van de maximale FPR en de behaalde recall.}
+    \label{code:beslissingsdrempel}
 \end{listing}

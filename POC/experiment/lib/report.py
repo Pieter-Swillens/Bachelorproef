@@ -216,7 +216,6 @@ def chart_hist(scores_legit, scores_phish, drempel=0.5, bins=20):
     for t in (0, .25, .5, .75, 1):
         ch.text(x0 + (x1 - x0) * t, y1 + 14, num(t, 2), "middle", 9)
     ch.line(x0 + (x1 - x0) * drempel, y0, x0 + (x1 - x0) * drempel, y1, "#222222", 1, True)
-    ch.text((x0 + x1) / 2, y1 + 32, "risicoscore (aantal e-mails, logaritmische schaal)", "middle", 10)
     ch.rect(x0 + 10, 8, 10, 10, LEGIT_COLOR); ch.text(x0 + 24, 17, "legitiem", "start", 10)
     ch.rect(x0 + 90, 8, 10, 10, PHISH_COLOR); ch.text(x0 + 104, 17, "phishing", "start", 10)
     ch.text(x0 + (x1 - x0) * drempel + 4, y0 + 10, "drempel " + num(drempel, 3), "start", 9)
@@ -706,7 +705,6 @@ def build(run: Path, out: Path):
                 d.table(["Kenmerk", "Bijdrage", "Bewijs uit de e-mail"], rows,
                         "Voorbeelden van uitleg: de eerste drie phishingmails uit de steekproef, met hun bijdragende kenmerken",
                         ["l", "r", "l"], [0.1, 0.1, 0.65], label="tab:resultaten-uitleg-voorbeelden", short="Voorbeelden van uitleg")
-                d.note("De bewijsteksten zijn rechtstreeks uit publieke corpora overgenomen en kunnen adressen of domeinen van derden bevatten.")
 
     # ---- Reproduceerbaarheid ----------------------------------------------------------------
     d.h(2, "Reproduceerbaarheid en testomgeving")
@@ -716,7 +714,7 @@ def build(run: Path, out: Path):
         "Daarom worden hieronder de maatregelen voor reproduceerbaarheid en de exacte versies van de testomgeving vastgelegd.")
     d.bullets([
         "Datasets staan vast op een Git-commit.",
-        "De opsplitsing in trainings- en testset gebruikt een vaste seed na een deterministische sortering op bestandsnaam; de cross-validation gebruikt eveneens een vaste seed.",
+        "De opsplitsing in trainings- en testset gebruikt een vaste seed na een deterministische sortering op bestandsnaam. De cross-validation gebruikt eveneens een vaste seed.",
         "De JVM draait met vaste taal-, land-, tijdzone- en coderingsinstellingen (zie JVM-opties); de buildtool is vastgepind via de Gradle-wrapper en de versiecatalogus.",
     ])
     # ---- Testomgeving en versies ------------------------------------------------------------

@@ -35,7 +35,7 @@ Op basis van de technieken die \textcite{Veit2025} beschrijven, kunnen vier cont
 \begin{enumerate}
     \item \textbf{Controle op domeinconsistentie in afzendervelden.} De domeinen in de velden \emph{From}, \emph{Reply-To} en \emph{Return-Path} worden vergeleken om afwijkingen tussen het vermelde afzenderadres, het antwoordadres en het retouradres te detecteren.
     \item \textbf{Controle op consistentie tussen weergavenaam en e-mailadres.} De weergegeven naam van de afzender wordt vergeleken met het bijbehorende e-mailadres om mogelijke discrepanties in de afzenderidentiteit te identificeren. Bij \emph{display-name spoofing} komt de weergegeven naam niet overeen met de naam in het e-mailadres. Deze techniek wordt volgens \textcite{Cidon2019} frequent ingezet bij \emph{business email compromise}, waarbij de aanvaller zich voordoet als een vertrouwde persoon, zoals een collega of leidinggevende.
-    \item \textbf{Controle op homografische domeinnamen.} De domeinnaam wordt gecontroleerd op tekens uit meerdere alfabetten. Bij een homograafaanval vervangt de aanvaller namelijk tekens in een domeinnaam door tekens uit een ander alfabet die er visueel identiek uitzien, zodat de domeinnaam op die van een legitieme organisatie lijkt \autocite{Sawabe2019}. Tabel~\ref{tab:homograaf} toont hoe de ontvanger geen verschil ziet tussen twee varianten van \emph{paypal.com}, terwijl het wel degelijk om twee verschillende domeinen gaat.
+    \item \textbf{Controle op homografische domeinnamen.} De domeinnaam wordt gecontroleerd op tekens uit meerdere alfabetten. Bij een homograafaanval vervangt de aanvaller namelijk tekens in een domeinnaam door tekens uit een ander alfabet die er visueel identiek uitzien, zodat de domeinnaam op die van een legitieme organisatie lijkt \autocite{Sawabe2019}. Tabel~\ref{tab:homograafvoorbeeld} toont hoe de ontvanger geen verschil ziet tussen twee varianten van \emph{paypal.com}, terwijl het wel degelijk om twee verschillende domeinen gaat.
     \item \textbf{Gelijkenis met legitieme domeinen.} Een aanvaller kan een domein registreren dat op dat van een bekende organisatie lijkt, zodat het adres op het eerste gezicht betrouwbaar overkomt. Veelvoorkomende technieken zijn:
         \begin{itemize}
         \item \emph{typografische variaties}, zoals \emph{rn} in plaats van \emph{m};
@@ -59,7 +59,7 @@ Geen van deze controles vormt op zichzelf een sluitend bewijs van phishing. Zo k
     paypal & а & Cyrillisch & U+0430 \\
     \bottomrule
   \end{tabular}
-  \caption[Voorbeeld van homografische domeinnamen]{\label{tab:homograaf}Voorbeeld van visueel gelijkende tekens in een domeinnaam \autocite{Davis2026}.}
+  \caption[Voorbeeld van homografische domeinnamen]{\label{tab:homograafvoorbeeld}Voorbeeld van visueel gelijkende tekens in een domeinnaam \autocite{Davis2026}.}
 \end{table}
 
 \paragraph{Authenticatiekenmerken.}
@@ -307,7 +307,7 @@ Phishingdetectie wordt in de literatuur beschouwd als een binair classificatiepr
     \item \textbf{False negative (FN):} een phishingmail die onterecht als legitiem wordt ingeschat.
 \end{itemize}
 
-De uitkomsten worden gevisualiseerd in een confusionmatrix zoals in Tabel~\ref{tab:confusion-matrix}.
+De uitkomsten worden gevisualiseerd in een confusionmatrix zoals in Tabel~\ref{tab:confusion-matrix-voorbeeld}.
 
 \begin{table}[htbp]
     \centering
@@ -322,7 +322,7 @@ De uitkomsten worden gevisualiseerd in een confusionmatrix zoals in Tabel~\ref{t
         \textbf{Werkelijk legitiem} & FP & TN \\
         \bottomrule
     \end{tabular}
-    \caption[Confusion matrix voor phishingdetectie]{\label{tab:confusion-matrix}Confusion matrix voor phishingdetectie \autocite{Salloum2022}.}
+    \caption[Confusion matrix voor phishingdetectie]{\label{tab:confusion-matrix-voorbeeld}Confusion matrix voor phishingdetectie \autocite{Salloum2022}.}
 \end{table}
 
 Op basis van de aantallen uit deze matrix worden evaluatieformules afgeleid, zoals beschreven door \textcite{Sokolova2009}.

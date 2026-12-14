@@ -6,9 +6,9 @@ Dit hoofdstuk beschrijft de dataset waarop het model wordt getraind en getest. D
 \section{Gebruikte datasets}%
 \label{sec:gebruikte-datasets}
 
-De in sectie~\ref{subsec:datasets} besproken corpora zijn niet geschikt voor dit onderzoek, omdat ze niet de vereiste e-mailheaders bevatten. Daarom wordt geen gebruik gemaakt van MeAJOR \autocite{Mendes2025}, Enron \autocite{klimt2004} of Nazario\footfullcite{Nazario2025}.
+Niet alle corpora die in sectie~\ref{subsec:datasets} werden besproken, zijn geschikt voor het onderzoek. Zo beschikken MeAJOR \autocite{Mendes2025}, Enron \autocite{klimt2004} en Nazario\footfullcite{Nazario2025} niet over de vereiste headergegevens.
 
-De dataset waarop de oplossing wordt getraind, wordt opgebouwd uit de volgende twee datasets:
+De oplossing wordt getraind op de datasets die wel over deze gegevens beschikken. Concreet:
 \begin{enumerate}
     \item \textbf{Phishing Pot.} Een actief onderhouden verzameling phishingmails \autocite{PhishingPot}, aangeleverd als \emph{.eml}-bestanden die rechtstreeks kunnen worden verwerkt;
     \item \textbf{SpamAssassin Public Corpus.} Een verzameling e-mailberichten uit de vroege jaren 2000, met zowel ongewenste als legitieme e-mails\footfullcite{SpamAssassinCorpus}. Voor dit onderzoek wordt uitsluitend gebruikgemaakt van de partities \emph{easy\_ham} en \emph{hard\_ham}, die beide legitieme e-mails bevatten. Deze partities worden eerst geconsolideerd, zoals beschreven in sectie~\ref{sec:consolidatie-spamassassin}.
@@ -69,4 +69,4 @@ Vervolgens wordt de dataset opgesplitst in een trainingsset van 70\% en een test
 
 Voor zover bekend, is er geen recente, publiek beschikbare dataset van legitieme e-mails die de volledige, ongewijzigde headers bewaart. Het SpamAssassin Public Corpus is daarom de enige bruikbare bron van legitieme e-mails met headers, ook al dateert het van begin jaren 2000 en raadt het project zelf aan om de legitieme set niet meer te gebruiken wanneer die ouder is dan 18 maanden.\footfullcite{SpamAssassinCorpusPolicy}
 
-De modelresultaten kunnen bijgevolg worden beïnvloed doordat het hedendaagse e-mailverkeer op verschillende punten afwijkt van de e-mails in het gebruikte corpus. Dit risico wordt meegenomen in de evaluatie.
+De modelresultaten kunnen bijgevolg worden beïnvloed doordat het hedendaagse e-mailverkeer op verschillende punten afwijkt van de e-mails in het gebruikte corpus.

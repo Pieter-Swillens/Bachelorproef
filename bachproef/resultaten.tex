@@ -45,7 +45,7 @@ Het onderzoek is volgens de vooropgestelde succescriteria niet geslaagd.
 
 \section{Kenmerkextractie}
 
-De onderstaande tabel toont voor elk kandidaat-kenmerk het gewicht dat het getrainde model eraan toekent (kenmerken gestandaardiseerd). Een gewicht van 0 betekent dat het kenmerk door L1-regularisatie uit het model werd verwijderd en dus niet bijdraagt aan de risicoscore.
+De onderstaande tabel toont voor elk kandidaat-kenmerk het gewicht dat het getrainde model eraan toekent. Een gewicht van 0 betekent dat het kenmerk door L1-regularisatie uit het model werd verwijderd en dus niet bijdraagt aan de risicoscore.
 
 \begin{table}[H]
     \centering
@@ -217,7 +217,6 @@ Op de testset van 3\,895 e-mails (2\,651 phishing, 1\,244 legitiem) bedraagt de 
 \node[anchor=south,inner sep=0pt] at (393.8,222.0) {\fontsize{6.5}{7.7}\selectfont 0,75};
 \node[anchor=south,inner sep=0pt] at (505.0,222.0) {\fontsize{6.5}{7.7}\selectfont 1,00};
 \draw[color={rgb,255:red,34;green,34;blue,34},line width=0.7pt,dash pattern=on 3pt off 2pt] (433.0,35.0) -- (433.0,205.0);
-\node[anchor=south,inner sep=0pt] at (282.5,240.0) {\fontsize{7.2}{8.6}\selectfont risicoscore (aantal e-mails, logaritmische schaal)};
 \fill[color={rgb,255:red,76;green,114;blue,176}] (70.0,8.0) rectangle (80.0,18.0);
 \node[anchor=south west,inner sep=0pt] at (84.0,20.0) {\fontsize{7.2}{8.6}\selectfont legitiem};
 \fill[color={rgb,255:red,221;green,132;blue,82}] (150.0,8.0) rectangle (160.0,18.0);
@@ -244,12 +243,12 @@ Van de 50 e-mails uit de steekproef kregen er 42 een volledige uitleg: ze hebben
         \textbf{Kenmerk} & \textbf{Bijdrage} & \textbf{Bewijs uit de e-mail} \\
         \midrule
         \multicolumn{3}{@{}l}{\textbf{\texttt{sample-\allowbreak{}3353.\allowbreak{}eml}, risicoscore 0,891}} \\
-        A8 & 2,390 & \texttt{De afzender van de email (phishing@\allowbreak{}pot) gebruikt geen geldig registreerbaar domein:\allowbreak{} pot} \\
+        A8 & 2,390 & \texttt{De afzender van de e-mail (phishing@\allowbreak{}pot) gebruikt geen geldig registreerbaar domein:\allowbreak{} pot} \\
         \midrule
         \multicolumn{3}{@{}l}{\textbf{\texttt{sample-\allowbreak{}4631.\allowbreak{}eml}, risicoscore 0,618}} \\
-        A3 & 0,919 & \texttt{Het adres van de ontvanger van een antwoord (news@\allowbreak{}aichakandisha.\allowbreak{}com) komt niet overeen met de ontvanger van de foutmelding indien het de email niet afgeleverd kan worden (return0oMcdaSA@\allowbreak{}comet-\allowbreak{}sas.\allowbreak{}fr).\allowbreak{}} \\
-        A5 & 0,320 & \texttt{De naam van de afzender (Naomi ð) komt niet voor in het gebruikte email adres:\allowbreak{} newsmail@\allowbreak{}app3N.\allowbreak{}serenitepure.\allowbreak{}fr} \\
-        A1 & 0,216 & \texttt{De afzender van de email (newsmail@\allowbreak{}app3N.\allowbreak{}serenitepure.\allowbreak{}fr) is niet de ontvanger van je antwoord.\allowbreak{} Je antwoord wordt verstuurd naar:\allowbreak{} news@\allowbreak{}aichakandisha.\allowbreak{}com} \\
+        A3 & 0,919 & \texttt{Het adres van de ontvanger van een antwoord (news@\allowbreak{}aichakandisha.\allowbreak{}com) komt niet overeen met de ontvanger van de foutmelding indien het de e-mail niet afgeleverd kan worden (return0oMcdaSA@\allowbreak{}comet-\allowbreak{}sas.\allowbreak{}fr).\allowbreak{}} \\
+        A5 & 0,320 & \texttt{De naam van de afzender (Naomi ð) komt niet voor in het gebruikte e-mail adres:\allowbreak{} newsmail@\allowbreak{}app3N.\allowbreak{}serenitepure.\allowbreak{}fr} \\
+        A1 & 0,216 & \texttt{De afzender van de e-mail (newsmail@\allowbreak{}app3N.\allowbreak{}serenitepure.\allowbreak{}fr) is niet de ontvanger van je antwoord.\allowbreak{} Je antwoord wordt verstuurd naar:\allowbreak{} news@\allowbreak{}aichakandisha.\allowbreak{}com} \\
         A10 & 0,162 & gemeten waarde 1: \texttt{Het domein van de afzender (app3N.\allowbreak{}serenitepure.\allowbreak{}fr) bevat 1 cijfer.\allowbreak{}} \\
         B1 & 0,142 & \texttt{Het domein van de Message-\allowbreak{}ID (<0.\allowbreak{}0.\allowbreak{}0.\allowbreak{}8.\allowbreak{}1D93DA8285E667A.\allowbreak{}2479@\allowbreak{}peticone.\allowbreak{}com>) wijkt af van het From-\allowbreak{}domein (newsmail@\allowbreak{}app3N.\allowbreak{}serenitepure.\allowbreak{}fr).\allowbreak{}} \\
         A9 & 0,062 & gemeten waarde 21: \texttt{Het domein van de afzender (app3N.\allowbreak{}serenitepure.\allowbreak{}fr) is 21 tekens lang.\allowbreak{}} \\
@@ -257,14 +256,12 @@ Van de 50 e-mails uit de steekproef kregen er 42 een volledige uitleg: ze hebben
         \multicolumn{3}{@{}l}{\textbf{\texttt{sample-\allowbreak{}1764.\allowbreak{}eml}, risicoscore 0,990}} \\
         A10 & 1,608 & gemeten waarde 2: \texttt{Het domein van de afzender (tyuihoopreal02.\allowbreak{}onmicrosoft.\allowbreak{}com) bevat 2 cijfers.\allowbreak{}} \\
         A9 & 0,334 & gemeten waarde 30: \texttt{Het domein van de afzender (tyuihoopreal02.\allowbreak{}onmicrosoft.\allowbreak{}com) is 30 tekens lang.\allowbreak{}} \\
-        A5 & 0,320 & \texttt{De naam van de afzender (Online Casino Bonus Team) komt niet voor in het gebruikte email adres:\allowbreak{} hunter.\allowbreak{}hill@\allowbreak{}tyuihoopreal02.\allowbreak{}onmicrosoft.\allowbreak{}com} \\
+        A5 & 0,320 & \texttt{De naam van de afzender (Online Casino Bonus Team) komt niet voor in het gebruikte e-mail adres:\allowbreak{} hunter.\allowbreak{}hill@\allowbreak{}tyuihoopreal02.\allowbreak{}onmicrosoft.\allowbreak{}com} \\
         B1 & 0,142 & \texttt{Het domein van de Message-\allowbreak{}ID (<CAEqZzqrzR\_\allowbreak{}1rpB7cfWda4v\allowbreak{}t6dqfL\_\allowbreak{}twPiiJ8YacRt\allowbreak{}msZM88cDQ@\allowbreak{}mail.\allowbreak{}gmail.\allowbreak{}com>) wijkt af van het From-\allowbreak{}domein (hunter.\allowbreak{}hill@\allowbreak{}tyuihoopreal02.\allowbreak{}onmicrosoft.\allowbreak{}com).\allowbreak{}} \\
         \bottomrule
     \end{tabular*}
     \caption[Voorbeelden van uitleg]{\label{tab:resultaten-uitleg-voorbeelden}Voorbeelden van uitleg: de eerste drie phishingmails uit de steekproef, met hun bijdragende kenmerken.}
 \end{table}
-
-\begin{quote}\small De bewijsteksten zijn rechtstreeks uit publieke corpora overgenomen en kunnen adressen of domeinen van derden bevatten.\end{quote}
 
 \section{Reproduceerbaarheid en testomgeving}
 
@@ -272,7 +269,7 @@ De resultaten van het experiment kunnen afhangen van de omgeving waarin het word
 
 \begin{itemize}
     \item Datasets staan vast op een Git-commit.
-    \item De opsplitsing in trainings- en testset gebruikt een vaste seed na een deterministische sortering op bestandsnaam; de cross-validation gebruikt eveneens een vaste seed.
+    \item De opsplitsing in trainings- en testset gebruikt een vaste seed na een deterministische sortering op bestandsnaam. De cross-validation gebruikt eveneens een vaste seed.
     \item De JVM draait met vaste taal-, land-, tijdzone- en coderingsinstellingen (zie JVM-opties); de buildtool is vastgepind via de Gradle-wrapper en de versiecatalogus.
 \end{itemize}
 
@@ -331,7 +328,7 @@ De resultaten van het experiment kunnen afhangen van de omgeving waarin het word
         Repository & https://github.com/rf-peixoto/phishing\_pot.git & https://github.com/stdlib-js/datasets-spam-assassin.git \\
         Commit & \texttt{9bd4695f987b\allowbreak{}79e67d72c3b2\allowbreak{}74aa91458b04\allowbreak{}1b52} & \texttt{5b9f4463de0f\allowbreak{}c01649e3379d\allowbreak{}de724d41057c\allowbreak{}8286} \\
         Commitdatum & 2026-12-11T12:39:55-03:00 & 2026-11-02T02:34:03Z \\
-        Boomhash van de gebruikte map & \texttt{e85612fdb030\allowbreak{}cc420f599eba\allowbreak{}6b5690a67468\allowbreak{}8475} (email) & easy-ham-1: \texttt{9057dbcffc00\allowbreak{}cc08696294df\allowbreak{}b17beda81cbf\allowbreak{}967f}; easy-ham-2: \texttt{3813a6e131a9\allowbreak{}c9dab0959a50\allowbreak{}1ca8b525248c\allowbreak{}05ad}; hard-ham-1: \texttt{6399e8bd0209\allowbreak{}015a5b2ce08a\allowbreak{}7a60092fbf4f\allowbreak{}26b6} \\
+        Boomhash van de gebruikte map & \texttt{e85612fdb030\allowbreak{}cc420f599eba\allowbreak{}6b5690a67468\allowbreak{}8475} (e-mail) & easy-ham-1: \texttt{9057dbcffc00\allowbreak{}cc08696294df\allowbreak{}b17beda81cbf\allowbreak{}967f}; easy-ham-2: \texttt{3813a6e131a9\allowbreak{}c9dab0959a50\allowbreak{}1ca8b525248c\allowbreak{}05ad}; hard-ham-1: \texttt{6399e8bd0209\allowbreak{}015a5b2ce08a\allowbreak{}7a60092fbf4f\allowbreak{}26b6} \\
         Aantal bestanden gebruikt & 12\,864 & 4\,149 \\
         \bottomrule
     \end{tabular*}

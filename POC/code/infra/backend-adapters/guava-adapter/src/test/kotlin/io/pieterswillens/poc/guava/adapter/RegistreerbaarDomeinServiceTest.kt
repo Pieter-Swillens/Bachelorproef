@@ -57,7 +57,8 @@ interface RegistreerbaarDomeinServiceTest {
         ): Stream<out Arguments> {
             return Stream.of(
                 Arguments.of(EmailAdres.from("test@email")),
-                Arguments.of(EmailAdres.from("test@email!be"))
+                Arguments.of(EmailAdres.from("test@email!be")),
+                Arguments.of(EmailAdres.from("test@203.0.113.5"))
             )
         }
     }

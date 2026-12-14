@@ -11,7 +11,7 @@ class MockRegistreerbaarDomeinService : RegistreerbaarDomeinService {
             .lowercase()
             .split(".")
 
-        return if (registreerbaarDomeinParts.size < 2) {
+        return if (registreerbaarDomeinParts.size < 2 || registreerbaarDomeinParts.last().all { it.isDigit() }) {
             BepaalRegistreerbaarDomeinResponse.Ongeldig
         } else {
             BepaalRegistreerbaarDomeinResponse.Ok(

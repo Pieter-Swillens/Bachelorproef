@@ -5,6 +5,7 @@ import io.pieterswillens.poc.vocabulary.EmailAdres
 import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
 import io.pieterswillens.poc.vocabulary.ReceivedHeader
+import io.pieterswillens.poc.vocabulary.Url
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -20,7 +21,8 @@ class EmailVoorBeoordelingTest {
         displayName = EmailDisplayName.from("Afzender"),
         messageId = EmailMessageId.random(),
         receivedHeaders = listOf(ReceivedHeader.from("from mail.bedrijf.be (203.0.113.5) by mx.example.com")),
-        verzendDatum = Instant.parse("2026-07-07T12:00:00Z")
+        verzendDatum = Instant.parse("2026-07-07T12:00:00Z"),
+        urls = listOf(Url.from("https://example.com"))
     )
 
     @Test
@@ -34,6 +36,7 @@ class EmailVoorBeoordelingTest {
         assertThat(email.emailMessageId).isEqualTo(parsedEmail.messageId)
         assertThat(email.receivedHeaders).isEqualTo(parsedEmail.receivedHeaders)
         assertThat(email.verzendDatum).isEqualTo(parsedEmail.verzendDatum)
+        assertThat(email.urls).isEqualTo(parsedEmail.urls)
     }
 
     @Test

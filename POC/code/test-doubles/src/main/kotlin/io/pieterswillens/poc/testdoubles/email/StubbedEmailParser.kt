@@ -21,7 +21,8 @@ class StubbedEmailParser : EmailParser {
             displayName = EmailDisplayName.from("Pieter Swillens"),
             messageId = EmailMessageId.random(),
             receivedHeaders = emptyList(),
-            verzendDatum = null
+            verzendDatum = null,
+            urls = emptyList()
         )
     }
 

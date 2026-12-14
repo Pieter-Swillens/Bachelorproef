@@ -8,6 +8,7 @@ import io.pieterswillens.poc.vocabulary.EmailAdres
 import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
 import io.pieterswillens.poc.vocabulary.ReceivedHeader
+import io.pieterswillens.poc.vocabulary.Url
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -36,7 +37,7 @@ class JakartaMailParserTest {
         val result = parser.parse(resource)
 
         assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
-            assertThat(it.parsedEmail.copy(receivedHeaders = emptyList(), verzendDatum = null)).isEqualTo(expectedEmail)
+            assertThat(it.parsedEmail.copy(receivedHeaders = emptyList(), verzendDatum = null, urls = emptyList())).isEqualTo(expectedEmail)
         }
     }
 
@@ -50,7 +51,8 @@ class JakartaMailParserTest {
             displayName = null,
             messageId = messageId,
             receivedHeaders = emptyList(),
-            verzendDatum = null
+            verzendDatum = null,
+            urls = emptyList()
         )
 
         val result = parser.parse(
@@ -131,6 +133,135 @@ class JakartaMailParserTest {
         }
     }
 
+    @Test
+    fun `then the URLs of links, image maps and forms in HTML are parsed`() {
+        val urls = parseUrls(
+            "text/html; charset=utf-8",
+            """
+            <a href="https://link.example.com/a?x=1&amp;y=2">klik</a>
+            <map><area href="http://area.example.com"></map>
+            <form action="https://formulier.example.com/verstuur"></form>
+            <a href=" HTTPS://spaties.example.com ">klik</a>
+            """
+        )
+
+        assertThat(urls).containsExactlyInAnyOrder(
+            Url.from("https://link.example.com/a?x=1&y=2"),
+            Url.from("http://area.example.com"),
+            Url.from("https://formulier.example.com/verstuur"),
+            Url.from("HTTPS://spaties.example.com")
+        )
+    }
+
+    @Test
+    fun `then images, stylesheets, link texts and non web links in HTML are ignored`() {
+        val urls = parseUrls(
+            "text/html; charset=utf-8",
+            """
+            <link rel="stylesheet" href="https://css.example.com/stijl.css">
+            <img src="https://afbeelding.example.com/pixel.png">
+            <a href="mailto:iemand@example.com">mail</a>
+            <a href="/relatief">relatief</a>
+            <a href="https://">leeg</a>
+            <p>https://tekst.example.com</p>
+            """
+        )
+
+        assertThat(urls).isEmpty()
+    }
+
+    @Test
+    fun `then written URLs in plain text are parsed without surrounding punctuation`() {
+        val urls = parseUrls(
+            "text/plain; charset=utf-8",
+            """
+            Ga naar https://a.example.com/pad. Of (http://b.example.com)!
+            <https://c.example.com> en https://nl.wikipedia.org/wiki/Phishing_(fraude)
+            Niet: www.example.com, ftp://d.example.com of iemand@example.com
+            """
+        )
+
+        assertThat(urls).containsExactly(
+            Url.from("https://a.example.com/pad"),
+            Url.from("http://b.example.com"),
+            Url.from("https://c.example.com"),
+            Url.from("https://nl.wikipedia.org/wiki/Phishing_(fraude)")
+        )
+    }
+
+    @Test
+    fun `then URLs are parsed from nested parts, but not from attachments`() {
+        val email = """
+            From: afzender@example.com
+            Message-Id: <123@example.com>
+            Content-Type: multipart/mixed; boundary="buiten"
+
+            --buiten
+            Content-Type: multipart/alternative; boundary="binnen"
+
+            --binnen
+            Content-Type: text/plain
+
+            https://tekst.example.com
+            --binnen
+            Content-Type: text/html
+            Content-Transfer-Encoding: base64
+
+            PGEgaHJlZj0iaHR0cHM6Ly9odG1sLmV4YW1wbGUuY29tIj5rbGlrPC9hPg==
+            --binnen--
+            --buiten
+            Content-Type: text/plain
+            Content-Disposition: attachment; filename="bijlage.txt"
+
+            https://bijlage.example.com
+            --buiten--
+        """.trimIndent().toByteArray()
+
+        val result = parser.parse(email)
+
+        assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
+            assertThat(it.parsedEmail.urls).containsExactly(
+                Url.from("https://tekst.example.com"),
+                Url.from("https://html.example.com")
+            )
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "Content-Type: text/plain; charset=DEFAULT_CHARSET",
+            "Content-Transfer-Encoding: onbekend"
+        ]
+    )
+    fun `then URLs are still parsed when the encoding of the text is unknown`(header: String) {
+        val email = listOf(
+            "From: afzender@example.com",
+            "Message-Id: <123@example.com>",
+            header,
+            "",
+            "https://example.com"
+        ).joinToString("\r\n").toByteArray()
+
+        val result = parser.parse(email)
+
+        assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
+            assertThat(it.parsedEmail.urls).containsExactly(Url.from("https://example.com"))
+        }
+    }
+
+    private fun parseUrls(contentType: String, inhoud: String): List<Url> {
+        val email = listOf(
+            "From: afzender@example.com",
+            "Message-Id: <123@example.com>",
+            "Content-Type: $contentType",
+            "",
+            inhoud.trimIndent()
+        ).joinToString("\n").toByteArray()
+
+        return (parser.parse(email) as EmailParsingResult.Ok).parsedEmail.urls
+    }
+
     @ParameterizedTest
     @ArgumentsSource(InvalidEmailTestParams::class)
     fun `when an invalid mail provided then Mislukt is returned`(filePath: String) {
@@ -156,7 +287,8 @@ class JakartaMailParserTest {
                         displayName = EmailDisplayName.from("Laatste Waarschuwing ⚠️"),
                         messageId = EmailMessageId.from("<CAMuz91Kr6tyUvpP22m95jg4OVCvOkLwCUrZ0VdNQFxPPNp--Ug@mail.gmail.com>"),
                         receivedHeaders = emptyList(),
-                        verzendDatum = null
+                        verzendDatum = null,
+                        urls = emptyList()
                     )
                 ),
                 Arguments.of(
@@ -168,7 +300,8 @@ class JakartaMailParserTest {
                         displayName = EmailDisplayName.from("TribalForce Secrets"),
                         messageId = EmailMessageId.from("<DM6PR08MB5321007CA5B0E0F01F8755BBB1202@DM6PR08MB5321.namprd08.prod.outlook.com>"),
                         receivedHeaders = emptyList(),
-                        verzendDatum = null
+                        verzendDatum = null,
+                        urls = emptyList()
                     )
                 ),
                 Arguments.of(
@@ -180,7 +313,8 @@ class JakartaMailParserTest {
                         displayName = EmailDisplayName.from("Robert Elz"),
                         messageId = EmailMessageId.from("<13258.1030015585@munnari.OZ.AU>"),
                         receivedHeaders = emptyList(),
-                        verzendDatum = null
+                        verzendDatum = null,
+                        urls = emptyList()
                     )
                 ),
                 Arguments.of(
@@ -192,7 +326,8 @@ class JakartaMailParserTest {
                         displayName = EmailDisplayName.from("Stewart Smith"),
                         messageId = EmailMessageId.from("<3D6C82CB.5040109@ee.ed.ac.uk>"),
                         receivedHeaders = emptyList(),
-                        verzendDatum = null
+                        verzendDatum = null,
+                        urls = emptyList()
                     )
                 )
             )

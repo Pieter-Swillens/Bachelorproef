@@ -18,6 +18,7 @@ class Email private constructor(
     val emailMessageId: EmailMessageId,
     val receivedHeaders: List<ReceivedHeader>,
     val verzendDatum: Instant?,
+    val urls: List<Url>,
     status: EmailStatus
 ) {
 
@@ -55,6 +56,7 @@ class Email private constructor(
                     displayName = parsedEmail.displayName,
                     receivedHeaders = parsedEmail.receivedHeaders,
                     verzendDatum = parsedEmail.verzendDatum,
+                    urls = parsedEmail.urls,
                     status = EmailStatus.Geregistreerd
                 )
 
@@ -70,6 +72,7 @@ class Email private constructor(
             displayName = parsedEmail.displayName,
             receivedHeaders = parsedEmail.receivedHeaders,
             verzendDatum = parsedEmail.verzendDatum,
+            urls = parsedEmail.urls,
             status = EmailStatus.TerBeoordeling
         )
 
@@ -83,6 +86,7 @@ class Email private constructor(
                 displayName = snapshot.displayName,
                 receivedHeaders = snapshot.receivedHeaders,
                 verzendDatum = snapshot.verzendDatum,
+                urls = snapshot.urls,
                 status = snapshot.status
             )
         }

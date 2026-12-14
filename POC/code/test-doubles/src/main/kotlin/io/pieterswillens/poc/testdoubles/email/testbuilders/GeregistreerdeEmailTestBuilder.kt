@@ -41,6 +41,7 @@ class GeregistreerdeEmailTestBuilder private constructor(private val snapshot: E
             emailMessageId = EmailMessageId.random(),
             receivedHeaders = emptyList(),
             verzendDatum = null,
+            urls = emptyList(),
             status = EmailStatus.Geregistreerd
         )
 

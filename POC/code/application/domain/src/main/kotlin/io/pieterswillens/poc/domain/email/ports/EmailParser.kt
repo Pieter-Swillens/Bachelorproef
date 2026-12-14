@@ -4,6 +4,7 @@ import io.pieterswillens.poc.vocabulary.EmailAdres
 import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
 import io.pieterswillens.poc.vocabulary.ReceivedHeader
+import io.pieterswillens.poc.vocabulary.Url
 import kotlin.time.Instant
 
 fun interface EmailParser {
@@ -22,5 +23,6 @@ data class ParsedEmail(
     val displayName: EmailDisplayName?,
     val messageId: EmailMessageId,
     val receivedHeaders: List<ReceivedHeader>,
-    val verzendDatum: Instant?
+    val verzendDatum: Instant?,
+    val urls: List<Url>
 )

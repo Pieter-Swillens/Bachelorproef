@@ -1,9 +1,6 @@
 package io.pieterswillens.poc.domain.email
 
-import io.pieterswillens.poc.vocabulary.EmailAdres
-import io.pieterswillens.poc.vocabulary.EmailDisplayName
-import io.pieterswillens.poc.vocabulary.EmailId
-import io.pieterswillens.poc.vocabulary.EmailMessageId
+import io.pieterswillens.poc.vocabulary.*
 
 data class EmailSnapshot(
     val emailId: EmailId,
@@ -12,5 +9,6 @@ data class EmailSnapshot(
     val returnPathEmail: EmailAdres?,
     val displayName: EmailDisplayName?,
     val emailMessageId: EmailMessageId,
+    val receivedHeaders: List<ReceivedHeader>,
     val status: EmailStatus = EmailStatus.Geregistreerd
 )

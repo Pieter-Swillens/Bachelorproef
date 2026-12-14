@@ -2,10 +2,7 @@ package io.pieterswillens.poc.testdoubles.email.testbuilders
 
 import io.pieterswillens.poc.domain.email.EmailSnapshot
 import io.pieterswillens.poc.domain.email.EmailStatus
-import io.pieterswillens.poc.vocabulary.EmailAdres
-import io.pieterswillens.poc.vocabulary.EmailDisplayName
-import io.pieterswillens.poc.vocabulary.EmailId
-import io.pieterswillens.poc.vocabulary.EmailMessageId
+import io.pieterswillens.poc.vocabulary.*
 
 class EmailSnapshotTestBuilder {
 
@@ -15,6 +12,7 @@ class EmailSnapshotTestBuilder {
     private var returnPathEmail = EmailAdres.noOps
     private var emailMessageId = EmailMessageId.random()
     private var displayName = EmailDisplayName.from("Pieter Swillens")
+    private var receivedHeaders = emptyList<ReceivedHeader>()
     private var status: EmailStatus = EmailStatus.Geregistreerd
 
     fun with(
@@ -24,7 +22,8 @@ class EmailSnapshotTestBuilder {
         returnPathEmail: EmailAdres? = null,
         emailMessageId: EmailMessageId? = null,
         displayName: EmailDisplayName? = null,
-        status: EmailStatus? =  null
+        status: EmailStatus? =  null,
+        receivedHeaders: List<ReceivedHeader>? = null
     ): EmailSnapshotTestBuilder {
         emailId?.let { this.emailId = it }
         fromEmail?.let { this.fromEmail = it }
@@ -33,6 +32,7 @@ class EmailSnapshotTestBuilder {
         emailMessageId?.let { this.emailMessageId = it }
         displayName?.let { this.displayName = it }
         status?.let { this.status = it }
+        receivedHeaders?.let { this.receivedHeaders = it }
 
         return this
     }
@@ -45,6 +45,7 @@ class EmailSnapshotTestBuilder {
             returnPathEmail = returnPathEmail,
             emailMessageId = emailMessageId,
             displayName = displayName,
+            receivedHeaders = receivedHeaders,
             status = status
         )
     }

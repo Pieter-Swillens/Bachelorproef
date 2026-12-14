@@ -7,6 +7,7 @@ import io.pieterswillens.poc.jakarta.mail.adapter.config.JakartaMailParserConfig
 import io.pieterswillens.poc.vocabulary.EmailAdres
 import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
+import io.pieterswillens.poc.vocabulary.ReceivedHeader
 import jakarta.mail.internet.InternetAddress
 import jakarta.mail.internet.MimeMessage
 import org.slf4j.LoggerFactory
@@ -31,6 +32,7 @@ class JakartaMailParser(private val config: JakartaMailParserConfig): EmailParse
             returnPath = parseHeader("Return-Path")?.toEmailAdress(),
             displayName = fromHeader.personal?.let { EmailDisplayName.from(it) },
             messageId = EmailMessageId.from(messageID),
+            receivedHeaders = parseReceivedHeaders(),
         )
     }
 
@@ -39,6 +41,9 @@ class JakartaMailParser(private val config: JakartaMailParserConfig): EmailParse
             ?.let { InternetAddress.parse(it) }
             ?.firstOrNull()
     }
+
+    private fun MimeMessage.parseReceivedHeaders(): List<ReceivedHeader> =
+        getHeader("Received")?.map { ReceivedHeader.from(it) }.orEmpty()
 
     private fun InternetAddress.toEmailAdress(): EmailAdres? {
         return this.address?.let { EmailAdres.from(it) }

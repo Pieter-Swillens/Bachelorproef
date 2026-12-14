@@ -2,6 +2,7 @@ package io.pieterswillens.poc.main.dependencies
 
 import io.pieterswillens.poc.domain.EventHandler
 import io.pieterswillens.poc.domain.email.detectiekenmerken.*
+import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.AantalReceivedHeadersNaOpschoning
 import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.MessageIdDomeinIsOngeldig
 import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.MessageIdDomeinWijktAfVanFromDomein
 import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.MessageIdIsOngeldigOpgebouwd
@@ -76,7 +77,8 @@ internal object Dependencies {
             AantalLabelsInFromDomein,
             MessageIdDomeinWijktAfVanFromDomein(registreerbaarDomeinService),
             MessageIdIsOngeldigOpgebouwd,
-            MessageIdDomeinIsOngeldig(registreerbaarDomeinService)
+            MessageIdDomeinIsOngeldig(registreerbaarDomeinService),
+            AantalReceivedHeadersNaOpschoning
         )
     )
 

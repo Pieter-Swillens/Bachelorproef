@@ -6,10 +6,7 @@ import io.pieterswillens.poc.domain.email.ports.EmailUniquenessValidator
 import io.pieterswillens.poc.domain.email.ports.ParsedEmail
 import io.pieterswillens.poc.domain.email.presenter.BerekenDetectiekenmerkenDomainPresenter
 import io.pieterswillens.poc.domain.email.presenter.RegistreerEmailDomainPresenter
-import io.pieterswillens.poc.vocabulary.EmailAdres
-import io.pieterswillens.poc.vocabulary.EmailDisplayName
-import io.pieterswillens.poc.vocabulary.EmailId
-import io.pieterswillens.poc.vocabulary.EmailMessageId
+import io.pieterswillens.poc.vocabulary.*
 
 class Email private constructor(
     val emailId: EmailId,
@@ -18,6 +15,7 @@ class Email private constructor(
     val returnPath: EmailAdres?,
     val displayName: EmailDisplayName?,
     val emailMessageId: EmailMessageId,
+    val receivedHeaders: List<ReceivedHeader>,
     status: EmailStatus
 ) {
 
@@ -53,6 +51,7 @@ class Email private constructor(
                     returnPath = parsedEmail.returnPath,
                     emailMessageId = parsedEmail.messageId,
                     displayName = parsedEmail.displayName,
+                    receivedHeaders = parsedEmail.receivedHeaders,
                     status = EmailStatus.Geregistreerd
                 )
 
@@ -66,6 +65,7 @@ class Email private constructor(
             returnPath = parsedEmail.returnPath,
             emailMessageId = parsedEmail.messageId,
             displayName = parsedEmail.displayName,
+            receivedHeaders = parsedEmail.receivedHeaders,
             status = EmailStatus.TerBeoordeling
         )
 
@@ -77,6 +77,7 @@ class Email private constructor(
                 returnPath = snapshot.returnPathEmail,
                 emailMessageId = snapshot.emailMessageId,
                 displayName = snapshot.displayName,
+                receivedHeaders = snapshot.receivedHeaders,
                 status = snapshot.status
             )
         }

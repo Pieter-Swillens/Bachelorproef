@@ -51,6 +51,7 @@ class RegistreerEmailUseCaseTest {
                 assertThat(email.fromEmail).isEqualTo(aParsedEmail.from)
                 assertThat(email.replyToEmail).isEqualTo(aParsedEmail.replyTo)
                 assertThat(email.emailMessageId).isEqualTo(aParsedEmail.messageId)
+                assertThat(email.receivedHeaders).isEqualTo(aParsedEmail.receivedHeaders)
                 assertThat(email.status).isInstanceOf(EmailStatus.Geregistreerd::class.java)
             }
             assertThat(emailParser.usedEmail).isEqualTo(rawEmail.content)
@@ -96,7 +97,8 @@ class RegistreerEmailUseCaseTest {
                         replyToEmail = aParsedEmail.replyTo,
                         returnPathEmail = aParsedEmail.returnPath,
                         displayName = aParsedEmail.displayName,
-                        emailMessageId = aParsedEmail.messageId
+                        emailMessageId = aParsedEmail.messageId,
+                        receivedHeaders = aParsedEmail.receivedHeaders
                     )
                 )
             )
@@ -179,7 +181,8 @@ class RegistreerEmailUseCaseTest {
         from = EmailAdres.noOps,
         returnPath = EmailAdres.noOps,
         displayName = EmailDisplayName.from("Pieter Swillens"),
-        messageId = EmailMessageId.random()
+        messageId = EmailMessageId.random(),
+        receivedHeaders = listOf(ReceivedHeader.from("from mail.example.com (203.0.113.5) by mx.example.com"))
     )
 
     open class FailingRegistreerEmailPresenter: RegistreerEmailPresenter {

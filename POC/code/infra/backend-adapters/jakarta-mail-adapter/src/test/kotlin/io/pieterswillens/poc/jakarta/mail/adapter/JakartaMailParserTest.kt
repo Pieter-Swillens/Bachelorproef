@@ -7,6 +7,7 @@ import io.pieterswillens.poc.testdoubles.email.testbuilders.RawEmailTestBuilder
 import io.pieterswillens.poc.vocabulary.EmailAdres
 import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
+import io.pieterswillens.poc.vocabulary.ReceivedHeader
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -33,7 +34,7 @@ class JakartaMailParserTest {
         val result = parser.parse(resource)
 
         assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
-            assertThat(it.parsedEmail).isEqualTo(expectedEmail)
+            assertThat(it.parsedEmail.copy(receivedHeaders = emptyList())).isEqualTo(expectedEmail)
         }
     }
 
@@ -45,7 +46,8 @@ class JakartaMailParserTest {
             replyTo = null,
             returnPath = null,
             displayName = null,
-            messageId = messageId
+            messageId = messageId,
+            receivedHeaders = emptyList()
         )
 
         val result = parser.parse(
@@ -57,6 +59,29 @@ class JakartaMailParserTest {
 
         assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
             assertThat(it.parsedEmail).isEqualTo(expectedEmail)
+        }
+    }
+
+    @Test
+    fun `then every Received header is parsed unfolded and in the order of the mail`() {
+        val email = """
+            Received: from relay.example.com (203.0.113.5)
+             by mx.example.com; Tue, 7 Jul 2026 13:32:44 +0000
+            X-Received: by 2002:a17:906:4787 with SMTP id a640c23a62f3a
+            Received: by relay.example.com with SMTP id a640c23a62f3a
+            From: afzender@example.com
+            Message-Id: <123@example.com>
+
+            Dit is een test email
+        """.trimIndent().toByteArray()
+
+        val result = parser.parse(email)
+
+        assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
+            assertThat(it.parsedEmail.receivedHeaders).containsExactly(
+                ReceivedHeader.from("from relay.example.com (203.0.113.5) by mx.example.com; Tue, 7 Jul 2026 13:32:44 +0000"),
+                ReceivedHeader.from("by relay.example.com with SMTP id a640c23a62f3a")
+            )
         }
     }
 
@@ -83,7 +108,8 @@ class JakartaMailParserTest {
                         from = EmailAdres.from("reese.white@dfggameroud222.onmicrosoft.com"),
                         returnPath = EmailAdres.from("reese.white@dfggameroud222.onmicrosoft.com"),
                         displayName = EmailDisplayName.from("Laatste Waarschuwing ⚠️"),
-                        messageId = EmailMessageId.from("<CAMuz91Kr6tyUvpP22m95jg4OVCvOkLwCUrZ0VdNQFxPPNp--Ug@mail.gmail.com>")
+                        messageId = EmailMessageId.from("<CAMuz91Kr6tyUvpP22m95jg4OVCvOkLwCUrZ0VdNQFxPPNp--Ug@mail.gmail.com>"),
+                        receivedHeaders = emptyList()
                     )
                 ),
                 Arguments.of(
@@ -93,7 +119,8 @@ class JakartaMailParserTest {
                         from = EmailAdres.from("bowen.mo@up.ac.pa"),
                         returnPath = EmailAdres.from("bowen.mo@up.ac.pa"),
                         displayName = EmailDisplayName.from("TribalForce Secrets"),
-                        messageId = EmailMessageId.from("<DM6PR08MB5321007CA5B0E0F01F8755BBB1202@DM6PR08MB5321.namprd08.prod.outlook.com>")
+                        messageId = EmailMessageId.from("<DM6PR08MB5321007CA5B0E0F01F8755BBB1202@DM6PR08MB5321.namprd08.prod.outlook.com>"),
+                        receivedHeaders = emptyList()
                     )
                 ),
                 Arguments.of(
@@ -103,7 +130,8 @@ class JakartaMailParserTest {
                         from = EmailAdres.from("kre@munnari.OZ.AU"),
                         returnPath = EmailAdres.from("exmh-workers-admin@spamassassin.taint.org"),
                         displayName = EmailDisplayName.from("Robert Elz"),
-                        messageId = EmailMessageId.from("<13258.1030015585@munnari.OZ.AU>")
+                        messageId = EmailMessageId.from("<13258.1030015585@munnari.OZ.AU>"),
+                        receivedHeaders = emptyList()
                     )
                 ),
                 Arguments.of(
@@ -113,7 +141,8 @@ class JakartaMailParserTest {
                         from = EmailAdres.from("Stewart.Smith@ee.ed.ac.uk"),
                         returnPath = EmailAdres.from("Stewart.Smith@ee.ed.ac.uk"),
                         displayName = EmailDisplayName.from("Stewart Smith"),
-                        messageId = EmailMessageId.from("<3D6C82CB.5040109@ee.ed.ac.uk>")
+                        messageId = EmailMessageId.from("<3D6C82CB.5040109@ee.ed.ac.uk>"),
+                        receivedHeaders = emptyList()
                     )
                 )
             )

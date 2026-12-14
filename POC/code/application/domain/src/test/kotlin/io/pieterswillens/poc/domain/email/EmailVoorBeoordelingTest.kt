@@ -4,6 +4,7 @@ import io.pieterswillens.poc.domain.email.ports.ParsedEmail
 import io.pieterswillens.poc.vocabulary.EmailAdres
 import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
+import io.pieterswillens.poc.vocabulary.ReceivedHeader
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -16,7 +17,8 @@ class EmailVoorBeoordelingTest {
         replyTo = EmailAdres.from("antwoord@ander.be"),
         returnPath = null,
         displayName = EmailDisplayName.from("Afzender"),
-        messageId = EmailMessageId.random()
+        messageId = EmailMessageId.random(),
+        receivedHeaders = listOf(ReceivedHeader.from("from mail.bedrijf.be (203.0.113.5) by mx.example.com"))
     )
 
     @Test
@@ -28,6 +30,7 @@ class EmailVoorBeoordelingTest {
         assertThat(email.returnPath).isNull()
         assertThat(email.displayName).isEqualTo(parsedEmail.displayName)
         assertThat(email.emailMessageId).isEqualTo(parsedEmail.messageId)
+        assertThat(email.receivedHeaders).isEqualTo(parsedEmail.receivedHeaders)
     }
 
     @Test

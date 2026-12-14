@@ -3,6 +3,7 @@ package io.pieterswillens.poc.domain.email.ports
 import io.pieterswillens.poc.vocabulary.EmailAdres
 import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
+import io.pieterswillens.poc.vocabulary.ReceivedHeader
 
 fun interface EmailParser {
     fun parse(email: ByteArray): EmailParsingResult
@@ -18,5 +19,6 @@ data class ParsedEmail(
     val replyTo: EmailAdres?,
     val returnPath: EmailAdres?,
     val displayName: EmailDisplayName?,
-    val messageId: EmailMessageId
+    val messageId: EmailMessageId,
+    val receivedHeaders: List<ReceivedHeader>
 )

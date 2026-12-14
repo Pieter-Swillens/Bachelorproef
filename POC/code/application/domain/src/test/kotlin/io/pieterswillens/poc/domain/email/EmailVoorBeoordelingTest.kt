@@ -8,6 +8,7 @@ import io.pieterswillens.poc.vocabulary.ReceivedHeader
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import kotlin.time.Instant
 
 @DisplayName("Given an email that is only offered for beoordeling")
 class EmailVoorBeoordelingTest {
@@ -18,7 +19,8 @@ class EmailVoorBeoordelingTest {
         returnPath = null,
         displayName = EmailDisplayName.from("Afzender"),
         messageId = EmailMessageId.random(),
-        receivedHeaders = listOf(ReceivedHeader.from("from mail.bedrijf.be (203.0.113.5) by mx.example.com"))
+        receivedHeaders = listOf(ReceivedHeader.from("from mail.bedrijf.be (203.0.113.5) by mx.example.com")),
+        verzendDatum = Instant.parse("2026-07-07T12:00:00Z")
     )
 
     @Test
@@ -31,6 +33,7 @@ class EmailVoorBeoordelingTest {
         assertThat(email.displayName).isEqualTo(parsedEmail.displayName)
         assertThat(email.emailMessageId).isEqualTo(parsedEmail.messageId)
         assertThat(email.receivedHeaders).isEqualTo(parsedEmail.receivedHeaders)
+        assertThat(email.verzendDatum).isEqualTo(parsedEmail.verzendDatum)
     }
 
     @Test

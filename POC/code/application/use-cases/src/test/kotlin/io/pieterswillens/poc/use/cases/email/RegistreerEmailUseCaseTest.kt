@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import kotlin.time.Instant
 
 @DisplayName("Given a use case to registreer an email")
 class RegistreerEmailUseCaseTest {
@@ -52,6 +53,7 @@ class RegistreerEmailUseCaseTest {
                 assertThat(email.replyToEmail).isEqualTo(aParsedEmail.replyTo)
                 assertThat(email.emailMessageId).isEqualTo(aParsedEmail.messageId)
                 assertThat(email.receivedHeaders).isEqualTo(aParsedEmail.receivedHeaders)
+                assertThat(email.verzendDatum).isEqualTo(aParsedEmail.verzendDatum)
                 assertThat(email.status).isInstanceOf(EmailStatus.Geregistreerd::class.java)
             }
             assertThat(emailParser.usedEmail).isEqualTo(rawEmail.content)
@@ -98,7 +100,8 @@ class RegistreerEmailUseCaseTest {
                         returnPathEmail = aParsedEmail.returnPath,
                         displayName = aParsedEmail.displayName,
                         emailMessageId = aParsedEmail.messageId,
-                        receivedHeaders = aParsedEmail.receivedHeaders
+                        receivedHeaders = aParsedEmail.receivedHeaders,
+                        verzendDatum = aParsedEmail.verzendDatum
                     )
                 )
             )
@@ -182,7 +185,8 @@ class RegistreerEmailUseCaseTest {
         returnPath = EmailAdres.noOps,
         displayName = EmailDisplayName.from("Pieter Swillens"),
         messageId = EmailMessageId.random(),
-        receivedHeaders = listOf(ReceivedHeader.from("from mail.example.com (203.0.113.5) by mx.example.com"))
+        receivedHeaders = listOf(ReceivedHeader.from("from mail.example.com (203.0.113.5) by mx.example.com")),
+        verzendDatum = Instant.parse("2026-07-07T12:00:00Z")
     )
 
     open class FailingRegistreerEmailPresenter: RegistreerEmailPresenter {

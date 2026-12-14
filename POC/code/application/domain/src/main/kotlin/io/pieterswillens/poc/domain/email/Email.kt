@@ -7,6 +7,7 @@ import io.pieterswillens.poc.domain.email.ports.ParsedEmail
 import io.pieterswillens.poc.domain.email.presenter.BerekenDetectiekenmerkenDomainPresenter
 import io.pieterswillens.poc.domain.email.presenter.RegistreerEmailDomainPresenter
 import io.pieterswillens.poc.vocabulary.*
+import kotlin.time.Instant
 
 class Email private constructor(
     val emailId: EmailId,
@@ -16,6 +17,7 @@ class Email private constructor(
     val displayName: EmailDisplayName?,
     val emailMessageId: EmailMessageId,
     val receivedHeaders: List<ReceivedHeader>,
+    val verzendDatum: Instant?,
     status: EmailStatus
 ) {
 
@@ -52,6 +54,7 @@ class Email private constructor(
                     emailMessageId = parsedEmail.messageId,
                     displayName = parsedEmail.displayName,
                     receivedHeaders = parsedEmail.receivedHeaders,
+                    verzendDatum = parsedEmail.verzendDatum,
                     status = EmailStatus.Geregistreerd
                 )
 
@@ -66,6 +69,7 @@ class Email private constructor(
             emailMessageId = parsedEmail.messageId,
             displayName = parsedEmail.displayName,
             receivedHeaders = parsedEmail.receivedHeaders,
+            verzendDatum = parsedEmail.verzendDatum,
             status = EmailStatus.TerBeoordeling
         )
 
@@ -78,6 +82,7 @@ class Email private constructor(
                 emailMessageId = snapshot.emailMessageId,
                 displayName = snapshot.displayName,
                 receivedHeaders = snapshot.receivedHeaders,
+                verzendDatum = snapshot.verzendDatum,
                 status = snapshot.status
             )
         }

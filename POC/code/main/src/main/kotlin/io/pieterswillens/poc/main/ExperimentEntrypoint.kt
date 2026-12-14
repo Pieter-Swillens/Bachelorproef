@@ -214,7 +214,7 @@ private class ExperimentRunner(private val options: ExperimentOptions) {
                     "afwijkend" to resultaten.count { it is ExtractieResult.Afwijkend },
                     "nietAfwijkend" to resultaten.count { it === ExtractieResult.NietAfwijkend },
                     "gemeten" to gemeten.size,
-                    "gemetenGemiddelde" to if (gemeten.isEmpty()) null else gemeten.map { it.waarde }.average(),
+                    "gemetenGemiddelde" to if (gemeten.isEmpty()) null else gemeten.map { it.waarde.toDouble() }.average(),
                     "nietBepaalbaar" to resultaten.count { it === ExtractieResult.NietBepaalbaar }
                 )
             }

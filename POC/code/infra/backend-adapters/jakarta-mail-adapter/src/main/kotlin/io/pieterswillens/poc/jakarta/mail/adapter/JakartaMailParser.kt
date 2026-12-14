@@ -9,9 +9,13 @@ import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
 import io.pieterswillens.poc.vocabulary.ReceivedHeader
 import jakarta.mail.internet.InternetAddress
+import jakarta.mail.internet.MailDateFormat
 import jakarta.mail.internet.MimeMessage
 import org.slf4j.LoggerFactory
 import java.io.ByteArrayInputStream
+import java.text.ParseException
+import kotlin.time.Instant
+import kotlin.time.toKotlinInstant
 
 class JakartaMailParser(private val config: JakartaMailParserConfig): EmailParser {
     override fun parse(email: ByteArray): EmailParsingResult {
@@ -33,6 +37,7 @@ class JakartaMailParser(private val config: JakartaMailParserConfig): EmailParse
             displayName = fromHeader.personal?.let { EmailDisplayName.from(it) },
             messageId = EmailMessageId.from(messageID),
             receivedHeaders = parseReceivedHeaders(),
+            verzendDatum = sentDate?.toInstant()?.toKotlinInstant(),
         )
     }
 
@@ -43,7 +48,17 @@ class JakartaMailParser(private val config: JakartaMailParserConfig): EmailParse
     }
 
     private fun MimeMessage.parseReceivedHeaders(): List<ReceivedHeader> =
-        getHeader("Received")?.map { ReceivedHeader.from(it) }.orEmpty()
+        getHeader("Received")?.map { ReceivedHeader.from(it, parseReceivedTijdstip(it)) }.orEmpty()
+
+    private fun parseReceivedTijdstip(header: String): Instant? {
+        val datum = header.substringAfterLast(';', missingDelimiterValue = "").trim()
+
+        return try {
+            MailDateFormat().parse(datum)?.toInstant()?.toKotlinInstant()
+        } catch (_: ParseException) {
+            null
+        }
+    }
 
     private fun InternetAddress.toEmailAdress(): EmailAdres? {
         return this.address?.let { EmailAdres.from(it) }

@@ -3,6 +3,7 @@ package io.pieterswillens.poc.testdoubles.email.testbuilders
 import io.pieterswillens.poc.domain.email.EmailSnapshot
 import io.pieterswillens.poc.domain.email.EmailStatus
 import io.pieterswillens.poc.vocabulary.*
+import kotlin.time.Instant
 
 class EmailSnapshotTestBuilder {
 
@@ -13,6 +14,7 @@ class EmailSnapshotTestBuilder {
     private var emailMessageId = EmailMessageId.random()
     private var displayName = EmailDisplayName.from("Pieter Swillens")
     private var receivedHeaders = emptyList<ReceivedHeader>()
+    private var verzendDatum: Instant? = null
     private var status: EmailStatus = EmailStatus.Geregistreerd
 
     fun with(
@@ -23,7 +25,8 @@ class EmailSnapshotTestBuilder {
         emailMessageId: EmailMessageId? = null,
         displayName: EmailDisplayName? = null,
         status: EmailStatus? =  null,
-        receivedHeaders: List<ReceivedHeader>? = null
+        receivedHeaders: List<ReceivedHeader>? = null,
+        verzendDatum: Instant? = null
     ): EmailSnapshotTestBuilder {
         emailId?.let { this.emailId = it }
         fromEmail?.let { this.fromEmail = it }
@@ -33,6 +36,7 @@ class EmailSnapshotTestBuilder {
         displayName?.let { this.displayName = it }
         status?.let { this.status = it }
         receivedHeaders?.let { this.receivedHeaders = it }
+        verzendDatum?.let { this.verzendDatum = it }
 
         return this
     }
@@ -46,6 +50,7 @@ class EmailSnapshotTestBuilder {
             emailMessageId = emailMessageId,
             displayName = displayName,
             receivedHeaders = receivedHeaders,
+            verzendDatum = verzendDatum,
             status = status
         )
     }

@@ -1,6 +1,7 @@
 package io.pieterswillens.poc.domain.email
 
 import io.pieterswillens.poc.vocabulary.*
+import kotlin.time.Instant
 
 data class EmailSnapshot(
     val emailId: EmailId,
@@ -10,5 +11,6 @@ data class EmailSnapshot(
     val displayName: EmailDisplayName?,
     val emailMessageId: EmailMessageId,
     val receivedHeaders: List<ReceivedHeader>,
+    val verzendDatum: Instant?,
     val status: EmailStatus = EmailStatus.Geregistreerd
 )

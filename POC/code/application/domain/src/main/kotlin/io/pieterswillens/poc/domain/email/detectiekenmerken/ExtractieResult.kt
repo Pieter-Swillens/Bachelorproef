@@ -7,7 +7,7 @@ sealed interface ExtractieResult {
 
     data object NietAfwijkend: ExtractieResult
     data class Afwijkend(override val bewijs: String): Vastgesteld
-    data class Gemeten(val waarde: Int, override val bewijs: String): Vastgesteld
+    data class Gemeten(val waarde: Number, override val bewijs: String): Vastgesteld
     data object NietBepaalbaar: ExtractieResult
 
     fun toModelWaarde(): Double? {

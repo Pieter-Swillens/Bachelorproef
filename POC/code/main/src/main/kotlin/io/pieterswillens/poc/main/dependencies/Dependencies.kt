@@ -2,10 +2,7 @@ package io.pieterswillens.poc.main.dependencies
 
 import io.pieterswillens.poc.domain.EventHandler
 import io.pieterswillens.poc.domain.email.detectiekenmerken.*
-import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.AantalReceivedHeadersNaOpschoning
-import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.MessageIdDomeinIsOngeldig
-import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.MessageIdDomeinWijktAfVanFromDomein
-import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.MessageIdIsOngeldigOpgebouwd
+import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.*
 import io.pieterswillens.poc.guava.adapter.GuavaRegistreerbaarDomeinService
 import io.pieterswillens.poc.inmemory.storage.InMemoryDatasetRepository
 import io.pieterswillens.poc.inmemory.storage.InMemoryEmailUniquenessValidator
@@ -78,7 +75,8 @@ internal object Dependencies {
             MessageIdDomeinWijktAfVanFromDomein(registreerbaarDomeinService),
             MessageIdIsOngeldigOpgebouwd,
             MessageIdDomeinIsOngeldig(registreerbaarDomeinService),
-            AantalReceivedHeadersNaOpschoning
+            AantalReceivedHeadersNaOpschoning,
+            VerschilTussenDateEnOudsteReceivedTijdstempel
         )
     )
 

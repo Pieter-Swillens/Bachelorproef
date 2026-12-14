@@ -20,7 +20,8 @@ class StubbedEmailParser : EmailParser {
             returnPath = EmailAdres.noOps,
             displayName = EmailDisplayName.from("Pieter Swillens"),
             messageId = EmailMessageId.random(),
-            receivedHeaders = emptyList()
+            receivedHeaders = emptyList(),
+            verzendDatum = null
         )
     }
 

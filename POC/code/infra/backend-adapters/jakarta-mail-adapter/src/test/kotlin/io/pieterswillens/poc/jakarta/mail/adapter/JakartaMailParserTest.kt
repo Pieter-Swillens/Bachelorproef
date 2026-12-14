@@ -16,8 +16,10 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.ArgumentsProvider
 import org.junit.jupiter.params.provider.ArgumentsSource
+import org.junit.jupiter.params.provider.ValueSource
 import org.junit.jupiter.params.support.ParameterDeclarations
 import java.util.stream.Stream
+import kotlin.time.Instant
 
 @DisplayName("Given a Jakarta mail parser")
 class JakartaMailParserTest {
@@ -34,7 +36,7 @@ class JakartaMailParserTest {
         val result = parser.parse(resource)
 
         assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
-            assertThat(it.parsedEmail.copy(receivedHeaders = emptyList())).isEqualTo(expectedEmail)
+            assertThat(it.parsedEmail.copy(receivedHeaders = emptyList(), verzendDatum = null)).isEqualTo(expectedEmail)
         }
     }
 
@@ -47,7 +49,8 @@ class JakartaMailParserTest {
             returnPath = null,
             displayName = null,
             messageId = messageId,
-            receivedHeaders = emptyList()
+            receivedHeaders = emptyList(),
+            verzendDatum = null
         )
 
         val result = parser.parse(
@@ -79,9 +82,52 @@ class JakartaMailParserTest {
 
         assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
             assertThat(it.parsedEmail.receivedHeaders).containsExactly(
-                ReceivedHeader.from("from relay.example.com (203.0.113.5) by mx.example.com; Tue, 7 Jul 2026 13:32:44 +0000"),
+                ReceivedHeader.from(
+                    "from relay.example.com (203.0.113.5) by mx.example.com; Tue, 7 Jul 2026 13:32:44 +0000",
+                    Instant.parse("2026-07-07T13:32:44Z")
+                ),
                 ReceivedHeader.from("by relay.example.com with SMTP id a640c23a62f3a")
             )
+        }
+    }
+
+    @Test
+    fun `then the Date header and the Received timestamps are parsed with their time zone`() {
+        val email = """
+            Received: from relay.example.com by mx.example.com; Tue, 7 Jul 2026 13:32:44 -0700 (PDT)
+            Date: Tue, 7 Jul 2026 14:00:00 +0200
+            From: afzender@example.com
+            Message-Id: <123@example.com>
+
+            Dit is een test email
+        """.trimIndent().toByteArray()
+
+        val result = parser.parse(email)
+
+        assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
+            assertThat(it.parsedEmail.verzendDatum).isEqualTo(Instant.parse("2026-07-07T12:00:00Z"))
+            assertThat(it.parsedEmail.receivedHeaders.single().tijdstip).isEqualTo(Instant.parse("2026-07-07T20:32:44Z"))
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["geen datum", ""])
+    fun `then an unreadable date is left empty without failing the email`(datum: String) {
+        val email = """
+            Received: from relay.example.com by mx.example.com; $datum
+            Received: by mx.example.com with SMTP id 1
+            Date: $datum
+            From: afzender@example.com
+            Message-Id: <123@example.com>
+
+            Dit is een test email
+        """.trimIndent().toByteArray()
+
+        val result = parser.parse(email)
+
+        assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
+            assertThat(it.parsedEmail.verzendDatum).isNull()
+            assertThat(it.parsedEmail.receivedHeaders).extracting<Instant> { header -> header.tijdstip }.containsOnlyNulls()
         }
     }
 
@@ -109,7 +155,8 @@ class JakartaMailParserTest {
                         returnPath = EmailAdres.from("reese.white@dfggameroud222.onmicrosoft.com"),
                         displayName = EmailDisplayName.from("Laatste Waarschuwing ⚠️"),
                         messageId = EmailMessageId.from("<CAMuz91Kr6tyUvpP22m95jg4OVCvOkLwCUrZ0VdNQFxPPNp--Ug@mail.gmail.com>"),
-                        receivedHeaders = emptyList()
+                        receivedHeaders = emptyList(),
+                        verzendDatum = null
                     )
                 ),
                 Arguments.of(
@@ -120,7 +167,8 @@ class JakartaMailParserTest {
                         returnPath = EmailAdres.from("bowen.mo@up.ac.pa"),
                         displayName = EmailDisplayName.from("TribalForce Secrets"),
                         messageId = EmailMessageId.from("<DM6PR08MB5321007CA5B0E0F01F8755BBB1202@DM6PR08MB5321.namprd08.prod.outlook.com>"),
-                        receivedHeaders = emptyList()
+                        receivedHeaders = emptyList(),
+                        verzendDatum = null
                     )
                 ),
                 Arguments.of(
@@ -131,7 +179,8 @@ class JakartaMailParserTest {
                         returnPath = EmailAdres.from("exmh-workers-admin@spamassassin.taint.org"),
                         displayName = EmailDisplayName.from("Robert Elz"),
                         messageId = EmailMessageId.from("<13258.1030015585@munnari.OZ.AU>"),
-                        receivedHeaders = emptyList()
+                        receivedHeaders = emptyList(),
+                        verzendDatum = null
                     )
                 ),
                 Arguments.of(
@@ -142,7 +191,8 @@ class JakartaMailParserTest {
                         returnPath = EmailAdres.from("Stewart.Smith@ee.ed.ac.uk"),
                         displayName = EmailDisplayName.from("Stewart Smith"),
                         messageId = EmailMessageId.from("<3D6C82CB.5040109@ee.ed.ac.uk>"),
-                        receivedHeaders = emptyList()
+                        receivedHeaders = emptyList(),
+                        verzendDatum = null
                     )
                 )
             )

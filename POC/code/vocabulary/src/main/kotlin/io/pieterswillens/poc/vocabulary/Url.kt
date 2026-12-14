@@ -1,7 +1,7 @@
 package io.pieterswillens.poc.vocabulary
 
 data class Url private constructor(val value: String) {
-    val domeinnaam: EmailAdres.Domeinnaam?
+    val domeinnaam: Domeinnaam?
         get() {
             val authority = value.substringAfter("://", missingDelimiterValue = "")
                 .takeWhile { it !in EINDE_VAN_AUTHORITY }
@@ -11,8 +11,10 @@ data class Url private constructor(val value: String) {
 
             return host.trimEnd('.')
                 .takeIf { it.isNotEmpty() }
-                ?.let { EmailAdres.Domeinnaam(it) }
+                ?.let { Domeinnaam(it) }
         }
+
+    data class Domeinnaam internal constructor(val value: String)
 
     companion object {
         private const val EINDE_VAN_AUTHORITY = "/?#\\"

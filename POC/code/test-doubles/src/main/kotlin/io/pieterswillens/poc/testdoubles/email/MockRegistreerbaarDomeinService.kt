@@ -3,11 +3,18 @@ package io.pieterswillens.poc.testdoubles.email
 import io.pieterswillens.poc.domain.email.ports.BepaalRegistreerbaarDomeinResponse
 import io.pieterswillens.poc.domain.email.ports.RegistreerbaarDomeinService
 import io.pieterswillens.poc.vocabulary.EmailAdres
+import io.pieterswillens.poc.vocabulary.Url
 
 class MockRegistreerbaarDomeinService : RegistreerbaarDomeinService {
 
-    override fun bepaalRegistreerbaarDomein(domeinnaam: EmailAdres.Domeinnaam): BepaalRegistreerbaarDomeinResponse {
-        val registreerbaarDomeinParts = domeinnaam.value
+    override fun bepaalRegistreerbaarDomein(domeinnaam: EmailAdres.Domeinnaam): BepaalRegistreerbaarDomeinResponse =
+        bepaalVoor(domeinnaam.value)
+
+    override fun bepaalRegistreerbaarDomein(domeinnaam: Url.Domeinnaam): BepaalRegistreerbaarDomeinResponse =
+        bepaalVoor(domeinnaam.value)
+
+    private fun bepaalVoor(domeinnaam: String): BepaalRegistreerbaarDomeinResponse {
+        val registreerbaarDomeinParts = domeinnaam
             .lowercase()
             .split(".")
 

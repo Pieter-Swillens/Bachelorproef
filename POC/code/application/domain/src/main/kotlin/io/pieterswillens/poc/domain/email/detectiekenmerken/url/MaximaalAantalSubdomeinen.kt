@@ -7,7 +7,7 @@ import io.pieterswillens.poc.domain.email.detectiekenmerken.ExtractieResult
 import io.pieterswillens.poc.domain.email.detectiekenmerken.metEenheid
 import io.pieterswillens.poc.domain.email.ports.BepaalRegistreerbaarDomeinResponse
 import io.pieterswillens.poc.domain.email.ports.RegistreerbaarDomeinService
-import io.pieterswillens.poc.vocabulary.EmailAdres
+import io.pieterswillens.poc.vocabulary.Url
 
 class MaximaalAantalSubdomeinen(
     private val registreerbaarDomeinService: RegistreerbaarDomeinService
@@ -28,15 +28,14 @@ class MaximaalAantalSubdomeinen(
         )
     }
 
-    private fun EmailAdres.Domeinnaam.aantalSubdomeinen(): Int? =
+    private fun Url.Domeinnaam.aantalSubdomeinen(): Int? =
         when (val response = registreerbaarDomeinService.bepaalRegistreerbaarDomein(this)) {
             is BepaalRegistreerbaarDomeinResponse.Ok -> subdomeinenVoor(response.registreerbaarDomein).size
             BepaalRegistreerbaarDomeinResponse.Ongeldig -> null
         }
 
-    private fun EmailAdres.Domeinnaam.subdomeinenVoor(registreerbaarDomein: String): List<String> {
-        val aantalSubdomeinenInRegistreerbaarDomein = registreerbaarDomein.split('.').size
-        val subdomeinen = value.split('.').dropLast(aantalSubdomeinenInRegistreerbaarDomein)
+    private fun Url.Domeinnaam.subdomeinenVoor(registreerbaarDomein: String): List<String> {
+        val subdomeinen = value.split('.').dropLast(registreerbaarDomein.split('.').size)
 
         return if (subdomeinen.firstOrNull().equals("www", ignoreCase = true)) {
             subdomeinen.drop(1)

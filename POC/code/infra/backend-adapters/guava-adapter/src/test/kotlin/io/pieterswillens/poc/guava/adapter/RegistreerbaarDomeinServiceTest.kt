@@ -4,6 +4,7 @@ import io.pieterswillens.poc.domain.email.ports.BepaalRegistreerbaarDomeinRespon
 import io.pieterswillens.poc.domain.email.ports.RegistreerbaarDomeinService
 import io.pieterswillens.poc.testdoubles.email.MockRegistreerbaarDomeinService
 import io.pieterswillens.poc.vocabulary.EmailAdres
+import io.pieterswillens.poc.vocabulary.Url
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.extension.ExtensionContext
@@ -35,6 +36,47 @@ interface RegistreerbaarDomeinServiceTest {
         assertThat(response).isEqualTo(BepaalRegistreerbaarDomeinResponse.Ongeldig)
     }
 
+    @ParameterizedTest
+    @ArgumentsSource(ValidUrlExamples::class)
+    fun `when the domain of a URL has a registreerbaar domein then Ok is returned containing it`(url: String, expectedRegistreerbaarDomein: String) {
+        val response = service().bepaalRegistreerbaarDomein(Url.from(url).domeinnaam!!)
+
+        assertThat(response).isEqualTo(BepaalRegistreerbaarDomeinResponse.Ok(expectedRegistreerbaarDomein))
+    }
+
+    @ParameterizedTest
+    @ArgumentsSource(InvalidUrlExamples::class)
+    fun `when the domain of a URL has no registreerbaar domein then Ongeldig is returned`(url: String) {
+        val response = service().bepaalRegistreerbaarDomein(Url.from(url).domeinnaam!!)
+
+        assertThat(response).isEqualTo(BepaalRegistreerbaarDomeinResponse.Ongeldig)
+    }
+
+    private class ValidUrlExamples : ArgumentsProvider {
+        override fun provideArguments(
+            parameters: ParameterDeclarations,
+            context: ExtensionContext
+        ): Stream<out Arguments> {
+            return Stream.of(
+                Arguments.of("https://email.be/pad", "email.be"),
+                Arguments.of("https://Meerdere.Subdomeinen.EMAIL.be", "email.be")
+            )
+        }
+    }
+
+    private class InvalidUrlExamples : ArgumentsProvider {
+        override fun provideArguments(
+            parameters: ParameterDeclarations,
+            context: ExtensionContext
+        ): Stream<out Arguments> {
+            return Stream.of(
+                Arguments.of("http://localhost"),
+                Arguments.of("http://203.0.113.5"),
+                Arguments.of("http://[2001:db8::1]")
+            )
+        }
+    }
+
     private class ValidExamples : ArgumentsProvider {
         override fun provideArguments(
             parameters: ParameterDeclarations,
@@ -57,8 +99,7 @@ interface RegistreerbaarDomeinServiceTest {
         ): Stream<out Arguments> {
             return Stream.of(
                 Arguments.of(EmailAdres.from("test@email")),
-                Arguments.of(EmailAdres.from("test@email!be")),
-                Arguments.of(EmailAdres.from("test@203.0.113.5"))
+                Arguments.of(EmailAdres.from("test@email!be"))
             )
         }
     }

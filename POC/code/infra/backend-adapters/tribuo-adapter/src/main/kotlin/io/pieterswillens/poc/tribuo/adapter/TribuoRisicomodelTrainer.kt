@@ -120,6 +120,7 @@ class TribuoRisicomodelTrainer(
         "C2_MAXIMALE_URL_LENGTE" -> DetectiekenmerkId.C2_MAXIMALE_URL_LENGTE
         "C3_MAXIMAAL_AANTAL_SUBDOMEINEN" -> DetectiekenmerkId.C3_MAXIMAAL_AANTAL_SUBDOMEINEN
         "C4_MAXIMAAL_AANTAL_PUNTEN_IN_HOST" -> DetectiekenmerkId.C4_MAXIMAAL_AANTAL_PUNTEN_IN_HOST
+        "C5_MAXIMAAL_AANTAL_KOPPELTEKENS_IN_HOST" -> DetectiekenmerkId.C5_MAXIMAAL_AANTAL_KOPPELTEKENS_IN_HOST
         else -> error("Could not map $this to DetectiekenmerkId")
     }
 

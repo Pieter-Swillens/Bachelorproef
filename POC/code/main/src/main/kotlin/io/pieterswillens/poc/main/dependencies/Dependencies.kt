@@ -4,6 +4,7 @@ import io.pieterswillens.poc.domain.EventHandler
 import io.pieterswillens.poc.domain.email.detectiekenmerken.*
 import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.*
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.AantalUniekeUrls
+import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaalAantalKoppeltekensInHost
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaalAantalPuntenInHost
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaalAantalSubdomeinen
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaleUrlLengte
@@ -85,7 +86,8 @@ internal object Dependencies {
             AantalUniekeUrls,
             MaximaleUrlLengte,
             MaximaalAantalSubdomeinen(registreerbaarDomeinService),
-            MaximaalAantalPuntenInHost
+            MaximaalAantalPuntenInHost,
+            MaximaalAantalKoppeltekensInHost
         )
     )
 

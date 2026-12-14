@@ -4,6 +4,7 @@ import io.pieterswillens.poc.domain.EventHandler
 import io.pieterswillens.poc.domain.email.detectiekenmerken.*
 import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.*
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.AantalUniekeUrls
+import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaleUrlLengte
 import io.pieterswillens.poc.guava.adapter.GuavaRegistreerbaarDomeinService
 import io.pieterswillens.poc.inmemory.storage.InMemoryDatasetRepository
 import io.pieterswillens.poc.inmemory.storage.InMemoryEmailUniquenessValidator
@@ -79,7 +80,8 @@ internal object Dependencies {
             AantalReceivedHeadersNaOpschoning,
             VerschilTussenDateEnOudsteReceivedTijdstempel,
             ReceivedTijdstempelsZijnNietMonotoon,
-            AantalUniekeUrls
+            AantalUniekeUrls,
+            MaximaleUrlLengte
         )
     )
 

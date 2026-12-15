@@ -14,6 +14,15 @@ class GuavaRegistreerbaarDomeinService: RegistreerbaarDomeinService {
     override fun bepaalRegistreerbaarDomein(domeinnaam: Url.Domeinnaam): BepaalRegistreerbaarDomeinResponse =
         bepaalVoor(domeinnaam.value)
 
+    override fun valtOnderPrivateSectie(domeinnaam: Url.Domeinnaam): Boolean {
+        if (!InternetDomainName.isValid(domeinnaam.value)) return false
+
+        val internetDomainName = InternetDomainName.from(domeinnaam.value)
+
+        return internetDomainName.isUnderPublicSuffix &&
+            internetDomainName.publicSuffix() != internetDomainName.registrySuffix()
+    }
+
     private fun bepaalVoor(domeinnaam: String): BepaalRegistreerbaarDomeinResponse {
         if (!InternetDomainName.isValid(domeinnaam)) {
             LOGGER.warn("$domeinnaam is not a valid Domeinnaam")

@@ -52,6 +52,46 @@ interface RegistreerbaarDomeinServiceTest {
         assertThat(response).isEqualTo(BepaalRegistreerbaarDomeinResponse.Ongeldig)
     }
 
+    @ParameterizedTest
+    @ArgumentsSource(PrivateSectionUrlExamples::class)
+    fun `when the domain of a URL is under the private section of the Public Suffix List then true is returned`(url: String) {
+        assertThat(service().valtOnderPrivateSectie(Url.from(url).domeinnaam!!)).isTrue()
+    }
+
+    @ParameterizedTest
+    @ArgumentsSource(OutsidePrivateSectionUrlExamples::class)
+    fun `when the domain of a URL is not under the private section of the Public Suffix List then false is returned`(url: String) {
+        assertThat(service().valtOnderPrivateSectie(Url.from(url).domeinnaam!!)).isFalse()
+    }
+
+    private class PrivateSectionUrlExamples : ArgumentsProvider {
+        override fun provideArguments(
+            parameters: ParameterDeclarations,
+            context: ExtensionContext
+        ): Stream<out Arguments> {
+            return Stream.of(
+                Arguments.of("https://jan.github.io/pad"),
+                Arguments.of("https://www.Jan.Blogspot.com"),
+                Arguments.of("https://mijn-app.herokuapp.com")
+            )
+        }
+    }
+
+    private class OutsidePrivateSectionUrlExamples : ArgumentsProvider {
+        override fun provideArguments(
+            parameters: ParameterDeclarations,
+            context: ExtensionContext
+        ): Stream<out Arguments> {
+            return Stream.of(
+                Arguments.of("https://email.be"),
+                Arguments.of("https://github.com"),
+                Arguments.of("https://github.io"),
+                Arguments.of("http://203.0.113.5"),
+                Arguments.of("http://localhost")
+            )
+        }
+    }
+
     private class ValidUrlExamples : ArgumentsProvider {
         override fun provideArguments(
             parameters: ParameterDeclarations,
@@ -71,6 +111,7 @@ interface RegistreerbaarDomeinServiceTest {
         ): Stream<out Arguments> {
             return Stream.of(
                 Arguments.of("http://localhost"),
+                Arguments.of("https://github.io"),
                 Arguments.of("http://203.0.113.5"),
                 Arguments.of("http://[2001:db8::1]")
             )

@@ -10,6 +10,7 @@ import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaalAantalPu
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaalAantalSubdomeinen
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaalAantalVerdachteWoordenInUrl
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaleUrlLengte
+import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MerknaamInUrlBuitenRegistreerbaarDomein
 import io.pieterswillens.poc.guava.adapter.GuavaRegistreerbaarDomeinService
 import io.pieterswillens.poc.inmemory.storage.InMemoryDatasetRepository
 import io.pieterswillens.poc.inmemory.storage.InMemoryEmailUniquenessValidator
@@ -93,7 +94,8 @@ internal object Dependencies {
             MaximaalAantalPuntenInHost,
             MaximaalAantalKoppeltekensInHost,
             ApenstaartInUrl,
-            MaximaalAantalVerdachteWoordenInUrl(verdachteWoordenService)
+            MaximaalAantalVerdachteWoordenInUrl(verdachteWoordenService),
+            MerknaamInUrlBuitenRegistreerbaarDomein(registreerbaarDomeinService, merknaamService)
         )
     )
 

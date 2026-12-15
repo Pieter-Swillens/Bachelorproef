@@ -123,6 +123,7 @@ class TribuoRisicomodelTrainer(
         "C5_MAXIMAAL_AANTAL_KOPPELTEKENS_IN_HOST" -> DetectiekenmerkId.C5_MAXIMAAL_AANTAL_KOPPELTEKENS_IN_HOST
         "C6_APENSTAART_IN_URL" -> DetectiekenmerkId.C6_APENSTAART_IN_URL
         "C7_MAXIMAAL_AANTAL_VERDACHTE_WOORDEN_IN_URL" -> DetectiekenmerkId.C7_MAXIMAAL_AANTAL_VERDACHTE_WOORDEN_IN_URL
+        "C8_MERKNAAM_IN_URL_BUITEN_REGISTREERBAAR_DOMEIN" -> DetectiekenmerkId.C8_MERKNAAM_IN_URL_BUITEN_REGISTREERBAAR_DOMEIN
         else -> error("Could not map $this to DetectiekenmerkId")
     }
 

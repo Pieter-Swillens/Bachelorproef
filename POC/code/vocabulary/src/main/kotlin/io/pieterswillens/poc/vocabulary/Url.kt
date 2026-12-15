@@ -1,11 +1,14 @@
 package io.pieterswillens.poc.vocabulary
 
 data class Url private constructor(val value: String) {
+    val gebruikersinfo: String?
+        get() = authority()
+            .substringBeforeLast('@', missingDelimiterValue = "")
+            .takeIf { it.isNotEmpty() }
+
     val domeinnaam: Domeinnaam?
         get() {
-            val authority = value.substringAfter("://", missingDelimiterValue = "")
-                .takeWhile { it !in EINDE_VAN_AUTHORITY }
-                .substringAfterLast('@')
+            val authority = authority().substringAfterLast('@')
 
             val host = if (authority.startsWith("[")) authority else authority.substringBefore(':')
 
@@ -13,6 +16,9 @@ data class Url private constructor(val value: String) {
                 .takeIf { it.isNotEmpty() }
                 ?.let { Domeinnaam(it) }
         }
+
+    private fun authority() = value.substringAfter("://", missingDelimiterValue = "")
+        .takeWhile { it !in EINDE_VAN_AUTHORITY }
 
     data class Domeinnaam internal constructor(val value: String)
 

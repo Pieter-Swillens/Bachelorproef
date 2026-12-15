@@ -8,6 +8,7 @@ import io.pieterswillens.poc.domain.email.detectiekenmerken.url.ApenstaartInUrl
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaalAantalKoppeltekensInHost
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaalAantalPuntenInHost
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaalAantalSubdomeinen
+import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaalAantalVerdachteWoordenInUrl
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.MaximaleUrlLengte
 import io.pieterswillens.poc.guava.adapter.GuavaRegistreerbaarDomeinService
 import io.pieterswillens.poc.inmemory.storage.InMemoryDatasetRepository
@@ -35,6 +36,7 @@ import io.pieterswillens.poc.use.cases.event.handlers.DatasetEventHandler
 import io.pieterswillens.poc.use.cases.event.handlers.EmailEventHandler
 import io.pieterswillens.poc.use.cases.risicomodel.EvalueerRisicomodelUseCase
 import io.pieterswillens.poc.use.cases.risicomodel.TrainRisicoModelUseCase
+import io.pieterswillens.poc.suspicious.words.adapter.ReferenceListVerdachteWoordenService
 
 internal object Dependencies {
 
@@ -57,6 +59,7 @@ internal object Dependencies {
     private val uniquenessValidator = InMemoryEmailUniquenessValidator(emailRepository)
     private val registreerbaarDomeinService = GuavaRegistreerbaarDomeinService()
     private val merknaamService = TrancoMerknaamService(registreerbaarDomeinService)
+    private val verdachteWoordenService = ReferenceListVerdachteWoordenService()
     internal val geefSamplesService = InMemoryGeefSamplesService(sampleRepository)
     private val geefTrainingsDatasetService = InMemoryGeefTrainingsDatasetService(datasetRepository, emailRepository)
     private val geefEvaluatieDatasetService = InMemoryGeefEvaluatieDatasetService(datasetRepository, emailRepository)
@@ -89,7 +92,8 @@ internal object Dependencies {
             MaximaalAantalSubdomeinen(registreerbaarDomeinService),
             MaximaalAantalPuntenInHost,
             MaximaalAantalKoppeltekensInHost,
-            ApenstaartInUrl
+            ApenstaartInUrl,
+            MaximaalAantalVerdachteWoordenInUrl(verdachteWoordenService)
         )
     )
 

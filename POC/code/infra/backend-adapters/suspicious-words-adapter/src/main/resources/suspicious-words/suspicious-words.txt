@@ -1,0 +1,58 @@
+# Referentielijst van verdachte woorden voor kenmerk C7
+#
+# Deze lijst werd opgesteld uit wat de auteur van de bachelorproef in de literatuur vond:
+# de literatuurstudie van de bachelorproef (Pieter Swillens) en de bronnen waarnaar die verwijst.
+# Het is geen bestaande, gepubliceerde lijst, maar een samenstelling uit onderstaande bronnen.
+# Elk woord staat eenmaal, bij de eerste bron waarin het voorkomt.
+#
+# [1] Tupsamudre, H., Jain, S., & Lodha, S. (2021). PhishMatch: A Layered Approach for
+#     Effective Detection of Phishing URLs. https://arxiv.org/abs/2112.02226
+#     Bachelorproef: sectie 2.1.3, p. 10 ("Verdachte woorden of merknamen")
+#
+# [2] Akinyelu, A. A., & Adewumi, A. O. (2014). Classification of Phishing Email Using
+#     Random Forest Machine Learning Technique. https://doi.org/10.1155/2014/425731
+#     Artikel: sectie 3.2.10 "Word List Features"
+#     Bachelorproef: sectie 2.1.2, p. 9 ("Trefwoordlijsten")
+#
+# [3] Bachelorproef: sectie 2.1.2, p. 8-9, voorbeelden bij "Trefwoordlijsten"
+
+# [1] genoemd in de bachelorproef
+pay
+login
+update
+app
+
+# [1] p. 2, "Unrelated domains" (secure staat ook in de bachelorproef, sectie 2.1.1, p. 5)
+secure
+signin
+online
+
+# [1] p. 16, sectie 3.9
+account
+confirm
+
+# [1] p. 18, Tabel 4
+support
+wallet
+migration
+
+# [2] woordgroepen
+user
+customer
+client
+suspend
+restrict
+hold
+verify
+username
+password
+click
+ssn
+
+# [3] Nederlandse voorbeelden uit de bachelorproef
+bevestig
+wachtwoord
+factuur
+
+# [3] eigen Engelse vertaling van "factuur"
+invoice

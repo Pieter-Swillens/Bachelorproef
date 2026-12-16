@@ -48,7 +48,7 @@ import io.pieterswillens.poc.suspicious.words.adapter.ReferenceListVerdachteWoor
 internal object Dependencies {
 
     /* --- CONFIGS --- */
-    private val tribuoConfigProperties = TribuoConfigProperties(minimumRecall = 0.55) // TODO: Remove temp recall once all detectiekenmerken are implemented
+    private val tribuoConfigProperties = TribuoConfigProperties()
 
     /* --- REPOSITORIES & INFRA --- */
     private val eventHandlers = mutableListOf<EventHandler>()

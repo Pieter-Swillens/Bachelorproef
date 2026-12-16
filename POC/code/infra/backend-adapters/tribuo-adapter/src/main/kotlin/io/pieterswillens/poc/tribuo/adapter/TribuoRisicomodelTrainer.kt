@@ -128,6 +128,7 @@ class TribuoRisicomodelTrainer(
         "C10_HOST_IS_EEN_IP_ADRES" -> DetectiekenmerkId.C10_HOST_IS_EEN_IP_ADRES
         "C11_MEERDERE_ALFABETTEN_IN_HOST" -> DetectiekenmerkId.C11_MEERDERE_ALFABETTEN_IN_HOST
         "D1_LINKTEKST_WIJKT_AF_VAN_BESTEMMING" -> DetectiekenmerkId.D1_LINKTEKST_WIJKT_AF_VAN_BESTEMMING
+        "D2_GEENCODEERDE_HOST_IN_HREF" -> DetectiekenmerkId.D2_GEENCODEERDE_HOST_IN_HREF
         else -> error("Could not map $this to DetectiekenmerkId")
     }
 

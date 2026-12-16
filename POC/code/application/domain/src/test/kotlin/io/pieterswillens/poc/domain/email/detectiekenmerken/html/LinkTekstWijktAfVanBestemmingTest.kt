@@ -144,7 +144,7 @@ class LinkTekstWijktAfVanBestemmingTest {
             .doesNotContain("voorkome")
     }
 
-    private fun link(tekst: String, bestemming: String) = Hyperlink(Url.from(bestemming), tekst)
+    private fun link(tekst: String, bestemming: String) = Hyperlink(Url.from(bestemming), tekst, titel = null)
 
     private fun evaluate(vararg links: Pair<String, String>): ExtractieResult {
         val snapshot = EmailSnapshotTestBuilder()

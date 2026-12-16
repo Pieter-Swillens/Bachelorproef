@@ -129,6 +129,7 @@ class TribuoRisicomodelTrainer(
         "C11_MEERDERE_ALFABETTEN_IN_HOST" -> DetectiekenmerkId.C11_MEERDERE_ALFABETTEN_IN_HOST
         "D1_LINKTEKST_WIJKT_AF_VAN_BESTEMMING" -> DetectiekenmerkId.D1_LINKTEKST_WIJKT_AF_VAN_BESTEMMING
         "D2_GEENCODEERDE_HOST_IN_HREF" -> DetectiekenmerkId.D2_GEENCODEERDE_HOST_IN_HREF
+        "D3_TITLE_VERWIJST_NAAR_ANDER_DOMEIN_DAN_HREF" -> DetectiekenmerkId.D3_TITLE_VERWIJST_NAAR_ANDER_DOMEIN_DAN_HREF
         else -> error("Could not map $this to DetectiekenmerkId")
     }
 

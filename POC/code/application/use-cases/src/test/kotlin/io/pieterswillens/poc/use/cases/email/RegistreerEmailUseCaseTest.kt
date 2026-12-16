@@ -192,7 +192,7 @@ class RegistreerEmailUseCaseTest {
         receivedHeaders = listOf(ReceivedHeader.from("from mail.example.com (203.0.113.5) by mx.example.com")),
         verzendDatum = Instant.parse("2026-07-07T12:00:00Z"),
         urls = listOf(Url.from("https://example.com")),
-        hyperlinks = listOf(Hyperlink(Url.from("https://example.com"), "example.com"))
+        hyperlinks = listOf(Hyperlink(Url.from("https://example.com"), "example.com", "Ga naar example.com"))
     )
 
     open class FailingRegistreerEmailPresenter: RegistreerEmailPresenter {

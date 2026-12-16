@@ -257,17 +257,19 @@ class JakartaMailParserTest {
         val hyperlinks = parseHyperlinks(
             "text/html; charset=utf-8",
             """
-            <a href="https://link.example.com/a?x=1&amp;y=2">www.example.com</a>
+            <a href="https://link.example.com/a?x=1&amp;y=2" title="Ga naar https://www.example.com">www.example.com</a>
             <a href=" HTTPS://spaties.example.com ">Klik <b>hier</b>
                nu</a>
             <a href="https://afbeelding.example.com"><img src="https://afbeelding.example.com/knop.png"></a>
+            <a href="https://leeg.example.com" title="  ">leeg</a>
             """
         )
 
         assertThat(hyperlinks).containsExactly(
-            Hyperlink(Url.from("https://link.example.com/a?x=1&y=2"), "www.example.com"),
-            Hyperlink(Url.from("HTTPS://spaties.example.com"), "Klik hier nu"),
-            Hyperlink(Url.from("https://afbeelding.example.com"), "")
+            Hyperlink(Url.from("https://link.example.com/a?x=1&y=2"), "www.example.com", "Ga naar https://www.example.com"),
+            Hyperlink(Url.from("HTTPS://spaties.example.com"), "Klik hier nu", null),
+            Hyperlink(Url.from("https://afbeelding.example.com"), "", null),
+            Hyperlink(Url.from("https://leeg.example.com"), "leeg", null)
         )
     }
 
@@ -325,7 +327,7 @@ class JakartaMailParserTest {
         val result = parser.parse(email)
 
         assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
-            assertThat(it.parsedEmail.hyperlinks).containsExactly(Hyperlink(Url.from("https://html.example.com"), "klik"))
+            assertThat(it.parsedEmail.hyperlinks).containsExactly(Hyperlink(Url.from("https://html.example.com"), "klik", null))
         }
     }
 

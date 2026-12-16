@@ -4,6 +4,7 @@ import io.pieterswillens.poc.domain.EventHandler
 import io.pieterswillens.poc.domain.email.detectiekenmerken.*
 import io.pieterswillens.poc.domain.email.detectiekenmerken.html.GeencodeerdeHostInHref
 import io.pieterswillens.poc.domain.email.detectiekenmerken.html.LinkTekstWijktAfVanBestemming
+import io.pieterswillens.poc.domain.email.detectiekenmerken.html.TitleVerwijstNaarAnderDomeinDanHref
 import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.*
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.AantalUniekeUrls
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.ApenstaartInUrl
@@ -105,7 +106,8 @@ internal object Dependencies {
             HostIsEenIpAdres,
             MeerdereAlfabettenInHost,
             LinkTekstWijktAfVanBestemming(registreerbaarDomeinService),
-            GeencodeerdeHostInHref
+            GeencodeerdeHostInHref,
+            TitleVerwijstNaarAnderDomeinDanHref(registreerbaarDomeinService)
         )
     )
 

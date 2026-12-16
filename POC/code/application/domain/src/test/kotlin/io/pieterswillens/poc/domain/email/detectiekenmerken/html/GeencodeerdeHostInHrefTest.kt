@@ -78,7 +78,7 @@ class GeencodeerdeHostInHrefTest {
 
     private fun evaluate(vararg bestemmingen: String): ExtractieResult {
         val snapshot = EmailSnapshotTestBuilder()
-            .with(hyperlinks = bestemmingen.map { Hyperlink(Url.from(it), "Klik hier") })
+            .with(hyperlinks = bestemmingen.map { Hyperlink(Url.from(it), "Klik hier", titel = null) })
             .build()
 
         return GeencodeerdeHostInHref.evaluate(Email.fromSnapshot(snapshot))

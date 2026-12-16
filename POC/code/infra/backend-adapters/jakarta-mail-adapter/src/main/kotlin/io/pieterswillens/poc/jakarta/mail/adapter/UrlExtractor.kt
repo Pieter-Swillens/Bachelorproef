@@ -83,7 +83,9 @@ object UrlExtractor {
         Jsoup.parse(this)
             .select("a[href]")
             .mapNotNull { link ->
-                link.attr("href").zonderRegeleindeEnSpaties().alsWebUrl()?.let { Hyperlink(it, link.text()) }
+                link.attr("href").zonderRegeleindeEnSpaties().alsWebUrl()?.let {
+                    Hyperlink(it, link.text(), link.attr("title").takeIf { titel -> titel.isNotBlank() })
+                }
             }
 
     private fun String.zonderRegeleindeEnSpaties(): String = replace(REGELEINDE_REGEX, "").trim()

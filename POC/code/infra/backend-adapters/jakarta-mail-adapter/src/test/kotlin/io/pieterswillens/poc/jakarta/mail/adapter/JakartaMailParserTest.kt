@@ -7,6 +7,7 @@ import io.pieterswillens.poc.testdoubles.email.testbuilders.RawEmailTestBuilder
 import io.pieterswillens.poc.vocabulary.EmailAdres
 import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
+import io.pieterswillens.poc.vocabulary.Hyperlink
 import io.pieterswillens.poc.vocabulary.ReceivedHeader
 import io.pieterswillens.poc.vocabulary.Url
 import org.assertj.core.api.Assertions.assertThat
@@ -37,7 +38,7 @@ class JakartaMailParserTest {
         val result = parser.parse(resource)
 
         assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
-            assertThat(it.parsedEmail.copy(receivedHeaders = emptyList(), verzendDatum = null, urls = emptyList())).isEqualTo(expectedEmail)
+            assertThat(it.parsedEmail.copy(receivedHeaders = emptyList(), verzendDatum = null, urls = emptyList(), hyperlinks = emptyList())).isEqualTo(expectedEmail)
         }
     }
 
@@ -52,7 +53,8 @@ class JakartaMailParserTest {
             messageId = messageId,
             receivedHeaders = emptyList(),
             verzendDatum = null,
-            urls = emptyList()
+            urls = emptyList(),
+            hyperlinks = emptyList()
         )
 
         val result = parser.parse(
@@ -250,6 +252,95 @@ class JakartaMailParserTest {
         }
     }
 
+    @Test
+    fun `then the links in HTML are parsed with their destination and visible text`() {
+        val hyperlinks = parseHyperlinks(
+            "text/html; charset=utf-8",
+            """
+            <a href="https://link.example.com/a?x=1&amp;y=2">www.example.com</a>
+            <a href=" HTTPS://spaties.example.com ">Klik <b>hier</b>
+               nu</a>
+            <a href="https://afbeelding.example.com"><img src="https://afbeelding.example.com/knop.png"></a>
+            """
+        )
+
+        assertThat(hyperlinks).containsExactly(
+            Hyperlink(Url.from("https://link.example.com/a?x=1&y=2"), "www.example.com"),
+            Hyperlink(Url.from("HTTPS://spaties.example.com"), "Klik hier nu"),
+            Hyperlink(Url.from("https://afbeelding.example.com"), "")
+        )
+    }
+
+    @Test
+    fun `then image maps, forms, non web links and written URLs are not parsed as hyperlinks`() {
+        val hyperlinks = parseHyperlinks(
+            "text/html; charset=utf-8",
+            """
+            <map><area href="http://area.example.com"></map>
+            <form action="https://formulier.example.com/verstuur"></form>
+            <a href="mailto:iemand@example.com">mail</a>
+            <a href="/relatief">relatief</a>
+            <p>https://tekst.example.com</p>
+            """
+        )
+
+        assertThat(hyperlinks).isEmpty()
+    }
+
+    @Test
+    fun `then plain text has no hyperlinks`() {
+        val hyperlinks = parseHyperlinks("text/plain; charset=utf-8", "Ga naar https://example.com")
+
+        assertThat(hyperlinks).isEmpty()
+    }
+
+    @Test
+    fun `then hyperlinks are parsed from nested HTML parts, but not from attachments`() {
+        val email = """
+            From: afzender@example.com
+            Message-Id: <123@example.com>
+            Content-Type: multipart/mixed; boundary="buiten"
+
+            --buiten
+            Content-Type: multipart/alternative; boundary="binnen"
+
+            --binnen
+            Content-Type: text/plain
+
+            https://tekst.example.com
+            --binnen
+            Content-Type: text/html
+            Content-Transfer-Encoding: base64
+
+            PGEgaHJlZj0iaHR0cHM6Ly9odG1sLmV4YW1wbGUuY29tIj5rbGlrPC9hPg==
+            --binnen--
+            --buiten
+            Content-Type: text/html
+            Content-Disposition: attachment; filename="bijlage.html"
+
+            <a href="https://bijlage.example.com">bijlage</a>
+            --buiten--
+        """.trimIndent().toByteArray()
+
+        val result = parser.parse(email)
+
+        assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
+            assertThat(it.parsedEmail.hyperlinks).containsExactly(Hyperlink(Url.from("https://html.example.com"), "klik"))
+        }
+    }
+
+    private fun parseHyperlinks(contentType: String, inhoud: String): List<Hyperlink> {
+        val email = listOf(
+            "From: afzender@example.com",
+            "Message-Id: <123@example.com>",
+            "Content-Type: $contentType",
+            "",
+            inhoud.trimIndent()
+        ).joinToString("\n").toByteArray()
+
+        return (parser.parse(email) as EmailParsingResult.Ok).parsedEmail.hyperlinks
+    }
+
     private fun parseUrls(contentType: String, inhoud: String): List<Url> {
         val email = listOf(
             "From: afzender@example.com",
@@ -288,7 +379,8 @@ class JakartaMailParserTest {
                         messageId = EmailMessageId.from("<CAMuz91Kr6tyUvpP22m95jg4OVCvOkLwCUrZ0VdNQFxPPNp--Ug@mail.gmail.com>"),
                         receivedHeaders = emptyList(),
                         verzendDatum = null,
-                        urls = emptyList()
+                        urls = emptyList(),
+                        hyperlinks = emptyList()
                     )
                 ),
                 Arguments.of(
@@ -301,7 +393,8 @@ class JakartaMailParserTest {
                         messageId = EmailMessageId.from("<DM6PR08MB5321007CA5B0E0F01F8755BBB1202@DM6PR08MB5321.namprd08.prod.outlook.com>"),
                         receivedHeaders = emptyList(),
                         verzendDatum = null,
-                        urls = emptyList()
+                        urls = emptyList(),
+                        hyperlinks = emptyList()
                     )
                 ),
                 Arguments.of(
@@ -314,7 +407,8 @@ class JakartaMailParserTest {
                         messageId = EmailMessageId.from("<13258.1030015585@munnari.OZ.AU>"),
                         receivedHeaders = emptyList(),
                         verzendDatum = null,
-                        urls = emptyList()
+                        urls = emptyList(),
+                        hyperlinks = emptyList()
                     )
                 ),
                 Arguments.of(
@@ -327,7 +421,8 @@ class JakartaMailParserTest {
                         messageId = EmailMessageId.from("<3D6C82CB.5040109@ee.ed.ac.uk>"),
                         receivedHeaders = emptyList(),
                         verzendDatum = null,
-                        urls = emptyList()
+                        urls = emptyList(),
+                        hyperlinks = emptyList()
                     )
                 )
             )

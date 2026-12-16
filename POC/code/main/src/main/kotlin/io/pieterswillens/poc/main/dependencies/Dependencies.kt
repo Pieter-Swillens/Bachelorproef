@@ -2,6 +2,7 @@ package io.pieterswillens.poc.main.dependencies
 
 import io.pieterswillens.poc.domain.EventHandler
 import io.pieterswillens.poc.domain.email.detectiekenmerken.*
+import io.pieterswillens.poc.domain.email.detectiekenmerken.html.LinkTekstWijktAfVanBestemming
 import io.pieterswillens.poc.domain.email.detectiekenmerken.transport.*
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.AantalUniekeUrls
 import io.pieterswillens.poc.domain.email.detectiekenmerken.url.ApenstaartInUrl
@@ -101,7 +102,8 @@ internal object Dependencies {
             MerknaamInUrlBuitenRegistreerbaarDomein(registreerbaarDomeinService, merknaamService),
             RegistreerbaarDomeinOnderPrivateSectieVanPublicSuffixList(registreerbaarDomeinService),
             HostIsEenIpAdres,
-            MeerdereAlfabettenInHost
+            MeerdereAlfabettenInHost,
+            LinkTekstWijktAfVanBestemming(registreerbaarDomeinService)
         )
     )
 

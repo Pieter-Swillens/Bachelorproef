@@ -3,6 +3,7 @@ package io.pieterswillens.poc.domain.email.ports
 import io.pieterswillens.poc.vocabulary.EmailAdres
 import io.pieterswillens.poc.vocabulary.EmailDisplayName
 import io.pieterswillens.poc.vocabulary.EmailMessageId
+import io.pieterswillens.poc.vocabulary.Hyperlink
 import io.pieterswillens.poc.vocabulary.ReceivedHeader
 import io.pieterswillens.poc.vocabulary.Url
 import kotlin.time.Instant
@@ -24,5 +25,6 @@ data class ParsedEmail(
     val messageId: EmailMessageId,
     val receivedHeaders: List<ReceivedHeader>,
     val verzendDatum: Instant?,
-    val urls: List<Url>
+    val urls: List<Url>,
+    val hyperlinks: List<Hyperlink>
 )

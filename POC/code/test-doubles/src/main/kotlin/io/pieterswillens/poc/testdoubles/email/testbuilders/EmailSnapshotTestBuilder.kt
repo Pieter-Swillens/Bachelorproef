@@ -16,6 +16,7 @@ class EmailSnapshotTestBuilder {
     private var receivedHeaders = emptyList<ReceivedHeader>()
     private var verzendDatum: Instant? = null
     private var urls = emptyList<Url>()
+    private var hyperlinks = emptyList<Hyperlink>()
     private var status: EmailStatus = EmailStatus.Geregistreerd
 
     fun with(
@@ -28,7 +29,8 @@ class EmailSnapshotTestBuilder {
         status: EmailStatus? =  null,
         receivedHeaders: List<ReceivedHeader>? = null,
         verzendDatum: Instant? = null,
-        urls: List<Url>? = null
+        urls: List<Url>? = null,
+        hyperlinks: List<Hyperlink>? = null
     ): EmailSnapshotTestBuilder {
         emailId?.let { this.emailId = it }
         fromEmail?.let { this.fromEmail = it }
@@ -40,6 +42,7 @@ class EmailSnapshotTestBuilder {
         receivedHeaders?.let { this.receivedHeaders = it }
         verzendDatum?.let { this.verzendDatum = it }
         urls?.let { this.urls = it }
+        hyperlinks?.let { this.hyperlinks = it }
 
         return this
     }
@@ -55,6 +58,7 @@ class EmailSnapshotTestBuilder {
             receivedHeaders = receivedHeaders,
             verzendDatum = verzendDatum,
             urls = urls,
+            hyperlinks = hyperlinks,
             status = status
         )
     }

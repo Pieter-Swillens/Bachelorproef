@@ -55,6 +55,7 @@ class RegistreerEmailUseCaseTest {
                 assertThat(email.receivedHeaders).isEqualTo(aParsedEmail.receivedHeaders)
                 assertThat(email.verzendDatum).isEqualTo(aParsedEmail.verzendDatum)
                 assertThat(email.urls).isEqualTo(aParsedEmail.urls)
+                assertThat(email.hyperlinks).isEqualTo(aParsedEmail.hyperlinks)
                 assertThat(email.status).isInstanceOf(EmailStatus.Geregistreerd::class.java)
             }
             assertThat(emailParser.usedEmail).isEqualTo(rawEmail.content)
@@ -103,7 +104,8 @@ class RegistreerEmailUseCaseTest {
                         emailMessageId = aParsedEmail.messageId,
                         receivedHeaders = aParsedEmail.receivedHeaders,
                         verzendDatum = aParsedEmail.verzendDatum,
-                        urls = aParsedEmail.urls
+                        urls = aParsedEmail.urls,
+                        hyperlinks = aParsedEmail.hyperlinks
                     )
                 )
             )
@@ -189,7 +191,8 @@ class RegistreerEmailUseCaseTest {
         messageId = EmailMessageId.random(),
         receivedHeaders = listOf(ReceivedHeader.from("from mail.example.com (203.0.113.5) by mx.example.com")),
         verzendDatum = Instant.parse("2026-07-07T12:00:00Z"),
-        urls = listOf(Url.from("https://example.com"))
+        urls = listOf(Url.from("https://example.com")),
+        hyperlinks = listOf(Hyperlink(Url.from("https://example.com"), "example.com"))
     )
 
     open class FailingRegistreerEmailPresenter: RegistreerEmailPresenter {

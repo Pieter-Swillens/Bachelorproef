@@ -13,5 +13,6 @@ data class EmailSnapshot(
     val receivedHeaders: List<ReceivedHeader>,
     val verzendDatum: Instant?,
     val urls: List<Url>,
+    val hyperlinks: List<Hyperlink>,
     val status: EmailStatus = EmailStatus.Geregistreerd
 )

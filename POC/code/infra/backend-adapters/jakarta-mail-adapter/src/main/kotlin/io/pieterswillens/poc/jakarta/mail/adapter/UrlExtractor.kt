@@ -1,5 +1,6 @@
 package io.pieterswillens.poc.jakarta.mail.adapter
 
+import io.pieterswillens.poc.vocabulary.Hyperlink
 import io.pieterswillens.poc.vocabulary.Url
 import jakarta.mail.MessagingException
 import jakarta.mail.Multipart
@@ -22,12 +23,18 @@ object UrlExtractor {
     private val HAAKJES = mapOf(')' to '(', ']' to '[', '}' to '{')
 
     fun Part.extractUrls(): List<Url> =
+        verzamel(uitHtml = { it.urlsUitHtml() }, uitPlatteTekst = { it.urlsUitPlatteTekst() })
+
+    fun Part.extractHyperlinks(): List<Hyperlink> =
+        verzamel(uitHtml = { it.hyperlinksUitHtml() }, uitPlatteTekst = { emptyList() })
+
+    private fun <T> Part.verzamel(uitHtml: (String) -> List<T>, uitPlatteTekst: (String) -> List<T>): List<T> =
         try {
             when {
                 Part.ATTACHMENT.equals(disposition, ignoreCase = true) -> emptyList()
-                isMimeType("multipart/*") -> (content as Multipart).delen().flatMap { it.extractUrls() }
-                isMimeType("text/html") -> tekst().urlsUitHtml()
-                isMimeType("text/plain") -> tekst().urlsUitPlatteTekst()
+                isMimeType("multipart/*") -> (content as Multipart).delen().flatMap { it.verzamel(uitHtml, uitPlatteTekst) }
+                isMimeType("text/html") -> uitHtml(tekst())
+                isMimeType("text/plain") -> uitPlatteTekst(tekst())
                 else -> emptyList()
             }
         } catch (e: MessagingException) {
@@ -36,7 +43,7 @@ object UrlExtractor {
             onleesbaarDeel(e)
         }
 
-    private fun onleesbaarDeel(e: Exception): List<Url> {
+    private fun <T> onleesbaarDeel(e: Exception): List<T> {
         LOGGER.warn("Failed to read a part of the email: $e")
         return emptyList()
     }
@@ -69,8 +76,17 @@ object UrlExtractor {
         Jsoup.parse(this)
             .select("a[href], area[href], form[action]")
             .map { element -> element.attr(if (element.normalName() == "form") "action" else "href") }
-            .map { it.replace(REGELEINDE_REGEX, "").trim() }
+            .map { it.zonderRegeleindeEnSpaties() }
             .alsWebUrls()
+
+    private fun String.hyperlinksUitHtml(): List<Hyperlink> =
+        Jsoup.parse(this)
+            .select("a[href]")
+            .mapNotNull { link ->
+                link.attr("href").zonderRegeleindeEnSpaties().alsWebUrl()?.let { Hyperlink(it, link.text()) }
+            }
+
+    private fun String.zonderRegeleindeEnSpaties(): String = replace(REGELEINDE_REGEX, "").trim()
 
     private fun String.urlsUitPlatteTekst(): List<Url> =
         URL_IN_TEKST_REGEX.findAll(this)
@@ -78,7 +94,9 @@ object UrlExtractor {
             .toList()
             .alsWebUrls()
 
-    private fun List<String>.alsWebUrls(): List<Url> = filter { WEB_URL_REGEX.matches(it) }.map { Url.from(it) }
+    private fun List<String>.alsWebUrls(): List<Url> = mapNotNull { it.alsWebUrl() }
+
+    private fun String.alsWebUrl(): Url? = takeIf { WEB_URL_REGEX.matches(it) }?.let { Url.from(it) }
 
     private fun String.zonderOmringendeLeestekens(): String {
         var url = this

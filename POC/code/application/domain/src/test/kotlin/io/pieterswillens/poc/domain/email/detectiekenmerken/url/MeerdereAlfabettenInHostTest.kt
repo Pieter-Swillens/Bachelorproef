@@ -69,7 +69,7 @@ class MeerdereAlfabettenInHostTest {
     @Test
     fun `then the bewijs names the host and the alfabetten`() {
         assertThat(evaluate("https://p\u0430ypal.com/login")).isEqualTo(
-            ExtractieResult.Afwijkend("De naam van de website in een link (p\u0430ypal.com) gebruikt tekens uit 2 alfabetten: Latin, Cyrillic.")
+            ExtractieResult.Afwijkend("De naam van de website in een link (p\u0430ypal.com) gebruikt tekens uit 2 verschillende alfabetten: Latin, Cyrillic.")
         )
     }
 

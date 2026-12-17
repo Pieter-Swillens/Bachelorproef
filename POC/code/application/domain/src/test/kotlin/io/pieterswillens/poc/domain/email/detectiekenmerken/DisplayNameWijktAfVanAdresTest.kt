@@ -68,6 +68,39 @@ class DisplayNameWijktAfVanAdresTest {
     }
 
     @Nested
+    internal inner class `when the displayname contains capitals, accents or initials` {
+
+        private fun evaluate(displayName: String, emailAdres: String) = extractor.evaluate(
+            Email.fromSnapshot(
+                anEmailSnapshot.copy(
+                    fromEmail = EmailAdres.from(emailAdres),
+                    displayName = EmailDisplayName.from(displayName)
+                )
+            )
+        )
+
+        @Test
+        fun `then a name in capitals is found`() {
+            assertThat(evaluate("PIETER SWILLENS", "pieter.swillens@student.hogent.be")).isEqualTo(ExtractieResult.NietAfwijkend)
+        }
+
+        @Test
+        fun `then accents are ignored`() {
+            assertThat(evaluate("Piéter", "pieter@student.hogent.be")).isEqualTo(ExtractieResult.NietAfwijkend)
+        }
+
+        @Test
+        fun `then a fragment of a word is not a match`() {
+            assertThat(evaluate("GitHub", "submit@example.com")).isInstanceOf(ExtractieResult.Afwijkend::class.java)
+        }
+
+        @Test
+        fun `then a single initial is not a match`() {
+            assertThat(evaluate("John E. Doe", "pieter@student.hogent.be")).isInstanceOf(ExtractieResult.Afwijkend::class.java)
+        }
+    }
+
+    @Nested
     internal inner class `when no displayname is present` {
         val email = Email.fromSnapshot(
             anEmailSnapshot.copy(

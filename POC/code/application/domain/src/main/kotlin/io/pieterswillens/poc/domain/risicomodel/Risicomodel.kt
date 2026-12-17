@@ -72,9 +72,9 @@ class Risicomodel private constructor(
         val gewicht = detectiekenmerkGewichten[this] ?: return null
         val bijdrageAanRisicoscore = gewicht * zScore
 
-        val heeftGeenPositiefGewicht = gewicht <= 0.0
-        val draagtNietPositiefBijAanRisicoscore = bijdrageAanRisicoscore <= 0.0
-        if (heeftGeenPositiefGewicht || draagtNietPositiefBijAanRisicoscore) {
+        val heeftPositiefGewicht = gewicht > 0.0
+        val draagtMerkbaarBijAanRisicoscore = bijdrageAanRisicoscore >= MINIMALE_BIJDRAGE
+        if (!heeftPositiefGewicht || !draagtMerkbaarBijAanRisicoscore) {
             return null
         }
 
@@ -86,6 +86,8 @@ class Risicomodel private constructor(
     }
 
     companion object {
+        private const val MINIMALE_BIJDRAGE = 0.0005
+
         fun train(
             geefTrainingsDatasetService: GeefTrainingsDatasetService,
             risicomodelTrainer: RisicomodelTrainer,

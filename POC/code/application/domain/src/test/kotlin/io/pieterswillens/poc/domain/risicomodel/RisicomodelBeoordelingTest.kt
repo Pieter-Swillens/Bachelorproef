@@ -79,6 +79,42 @@ class RisicomodelBeoordelingTest {
     }
 
     @Test
+    fun `when a kenmerk with a weight of zero is afwijkend then it does not contribute to the risicoscore`() {
+        val beoordeling = risicomodel.beoordeel(
+            profiel(A3_REPLY_TO_AF_VAN_RETURN_PATH to ExtractieResult.Afwijkend("bewijs")),
+            risicoscoreCalculator
+        )
+
+        assertThat(beoordeling.bijdragendeKenmerken).isEmpty()
+    }
+
+    @Test
+    fun `when a gemeten waarde of zero raises the risicoscore and the weight is positive then it contributes`() {
+        val beoordeling = beoordeelVerschilVanNulUur(gewicht = 1.0)
+
+        assertThat(beoordeling.bijdragendeKenmerken.single().kenmerk).isEqualTo(B5_VERSCHIL_TUSSEN_DATE_EN_OUDSTE_RECEIVED_TIJDSTEMPEL)
+        assertThat(beoordeling.bijdragendeKenmerken.single().bijdrage).isCloseTo(2.0, within(0.001))
+    }
+
+    @Test
+    fun `when a gemeten waarde of zero has a weight of zero then it does not contribute`() {
+        assertThat(beoordeelVerschilVanNulUur(gewicht = 0.0).bijdragendeKenmerken).isEmpty()
+    }
+
+    @Test
+    fun `when a contribution would be shown as zero then it is not part of the uitleg`() {
+        assertThat(beoordeelVerschilVanNulUur(gewicht = 0.0001).bijdragendeKenmerken).isEmpty()
+    }
+
+    private fun beoordeelVerschilVanNulUur(gewicht: Double) = RisicomodelTestBuilder().with(
+        standardisatieParameters = DetectiekenmerkId.entries.associateWith { StandardisatieParameter(gemiddelde = -2.0, standaardafwijking = 1.0) },
+        detectiekenmerkGewichten = mapOf(B5_VERSCHIL_TUSSEN_DATE_EN_OUDSTE_RECEIVED_TIJDSTEMPEL to gewicht)
+    ).build().beoordeel(
+        profiel(B5_VERSCHIL_TUSSEN_DATE_EN_OUDSTE_RECEIVED_TIJDSTEMPEL to ExtractieResult.Gemeten(0.0, "bewijs")),
+        risicoscoreCalculator
+    )
+
+    @Test
     fun `when multiple kenmerken contribute then the largest contribution comes first`() {
         val beoordeling = risicomodel.beoordeel(
             profiel(

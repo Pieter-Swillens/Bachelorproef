@@ -3,6 +3,7 @@ package io.pieterswillens.poc.jakarta.mail.adapter
 import io.pieterswillens.poc.domain.email.ports.EmailParser
 import io.pieterswillens.poc.domain.email.ports.EmailParsingResult
 import io.pieterswillens.poc.domain.email.ports.ParsedEmail
+import io.pieterswillens.poc.jakarta.mail.adapter.UrlExtractor.extractAfbeeldingskaartLinks
 import io.pieterswillens.poc.jakarta.mail.adapter.UrlExtractor.extractHyperlinks
 import io.pieterswillens.poc.jakarta.mail.adapter.UrlExtractor.extractUrls
 import io.pieterswillens.poc.jakarta.mail.adapter.config.JakartaMailParserConfig
@@ -42,6 +43,7 @@ class JakartaMailParser(private val config: JakartaMailParserConfig): EmailParse
             verzendDatum = sentDate?.toInstant()?.toKotlinInstant(),
             urls = extractUrls(),
             hyperlinks = extractHyperlinks(),
+            afbeeldingskaartLinks = extractAfbeeldingskaartLinks(),
         )
     }
 

@@ -23,7 +23,8 @@ class StubbedEmailParser : EmailParser {
             receivedHeaders = emptyList(),
             verzendDatum = null,
             urls = emptyList(),
-            hyperlinks = emptyList()
+            hyperlinks = emptyList(),
+            afbeeldingskaartLinks = emptyList()
         )
     }
 

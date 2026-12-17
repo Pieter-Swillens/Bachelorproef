@@ -43,6 +43,7 @@ class GeregistreerdeEmailTestBuilder private constructor(private val snapshot: E
             verzendDatum = null,
             urls = emptyList(),
             hyperlinks = emptyList(),
+            afbeeldingskaartLinks = emptyList(),
             status = EmailStatus.Geregistreerd
         )
 

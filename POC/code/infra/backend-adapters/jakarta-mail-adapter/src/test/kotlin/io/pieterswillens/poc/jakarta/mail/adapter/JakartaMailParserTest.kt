@@ -4,12 +4,7 @@ import io.pieterswillens.poc.domain.email.ports.EmailParsingResult
 import io.pieterswillens.poc.domain.email.ports.ParsedEmail
 import io.pieterswillens.poc.jakarta.mail.adapter.config.JakartaMailParserConfig
 import io.pieterswillens.poc.testdoubles.email.testbuilders.RawEmailTestBuilder
-import io.pieterswillens.poc.vocabulary.EmailAdres
-import io.pieterswillens.poc.vocabulary.EmailDisplayName
-import io.pieterswillens.poc.vocabulary.EmailMessageId
-import io.pieterswillens.poc.vocabulary.Hyperlink
-import io.pieterswillens.poc.vocabulary.ReceivedHeader
-import io.pieterswillens.poc.vocabulary.Url
+import io.pieterswillens.poc.vocabulary.*
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -38,7 +33,7 @@ class JakartaMailParserTest {
         val result = parser.parse(resource)
 
         assertThat(result).isInstanceOfSatisfying(EmailParsingResult.Ok::class.java) {
-            assertThat(it.parsedEmail.copy(receivedHeaders = emptyList(), verzendDatum = null, urls = emptyList(), hyperlinks = emptyList())).isEqualTo(expectedEmail)
+            assertThat(it.parsedEmail.copy(receivedHeaders = emptyList(), verzendDatum = null, urls = emptyList(), hyperlinks = emptyList(), afbeeldingskaartLinks = emptyList())).isEqualTo(expectedEmail)
         }
     }
 
@@ -54,7 +49,8 @@ class JakartaMailParserTest {
             receivedHeaders = emptyList(),
             verzendDatum = null,
             urls = emptyList(),
-            hyperlinks = emptyList()
+            hyperlinks = emptyList(),
+            afbeeldingskaartLinks = emptyList()
         )
 
         val result = parser.parse(
@@ -331,7 +327,40 @@ class JakartaMailParserTest {
         }
     }
 
-    private fun parseHyperlinks(contentType: String, inhoud: String): List<Hyperlink> {
+    @Test
+    fun `then the links of image maps in HTML are parsed`() {
+        val afbeeldingskaartLinks = parseAfbeeldingskaartLinks(
+            "text/html; charset=utf-8",
+            """
+            <map name="kaart">
+                <area href="http://area.example.com/a" alt="a">
+                <area href=" https://%70aypal.com " alt="b">
+                <area href="mailto:iemand@example.com" alt="c">
+                <area href="/relatief" alt="d">
+            </map>
+            <a href="https://anker.example.com">anker</a>
+            <form action="https://formulier.example.com/verstuur"></form>
+            """
+        )
+
+        assertThat(afbeeldingskaartLinks).containsExactly(
+            Url.from("http://area.example.com/a"),
+            Url.from("https://%70aypal.com")
+        )
+    }
+
+    @Test
+    fun `then plain text has no image map links`() {
+        assertThat(parseAfbeeldingskaartLinks("text/plain; charset=utf-8", "Ga naar https://example.com")).isEmpty()
+    }
+
+    private fun parseAfbeeldingskaartLinks(contentType: String, inhoud: String): List<Url> =
+        parse(contentType, inhoud).afbeeldingskaartLinks
+
+    private fun parseHyperlinks(contentType: String, inhoud: String): List<Hyperlink> =
+        parse(contentType, inhoud).hyperlinks
+
+    private fun parse(contentType: String, inhoud: String): ParsedEmail {
         val email = listOf(
             "From: afzender@example.com",
             "Message-Id: <123@example.com>",
@@ -340,7 +369,7 @@ class JakartaMailParserTest {
             inhoud.trimIndent()
         ).joinToString("\n").toByteArray()
 
-        return (parser.parse(email) as EmailParsingResult.Ok).parsedEmail.hyperlinks
+        return (parser.parse(email) as EmailParsingResult.Ok).parsedEmail
     }
 
     private fun parseUrls(contentType: String, inhoud: String): List<Url> {
@@ -382,7 +411,8 @@ class JakartaMailParserTest {
                         receivedHeaders = emptyList(),
                         verzendDatum = null,
                         urls = emptyList(),
-                        hyperlinks = emptyList()
+                        hyperlinks = emptyList(),
+                        afbeeldingskaartLinks = emptyList()
                     )
                 ),
                 Arguments.of(
@@ -396,7 +426,8 @@ class JakartaMailParserTest {
                         receivedHeaders = emptyList(),
                         verzendDatum = null,
                         urls = emptyList(),
-                        hyperlinks = emptyList()
+                        hyperlinks = emptyList(),
+                        afbeeldingskaartLinks = emptyList()
                     )
                 ),
                 Arguments.of(
@@ -410,7 +441,8 @@ class JakartaMailParserTest {
                         receivedHeaders = emptyList(),
                         verzendDatum = null,
                         urls = emptyList(),
-                        hyperlinks = emptyList()
+                        hyperlinks = emptyList(),
+                        afbeeldingskaartLinks = emptyList()
                     )
                 ),
                 Arguments.of(
@@ -424,7 +456,8 @@ class JakartaMailParserTest {
                         receivedHeaders = emptyList(),
                         verzendDatum = null,
                         urls = emptyList(),
-                        hyperlinks = emptyList()
+                        hyperlinks = emptyList(),
+                        afbeeldingskaartLinks = emptyList()
                     )
                 )
             )

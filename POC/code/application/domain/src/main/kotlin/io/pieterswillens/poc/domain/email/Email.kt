@@ -20,6 +20,7 @@ class Email private constructor(
     val verzendDatum: Instant?,
     val urls: List<Url>,
     val hyperlinks: List<Hyperlink>,
+    val afbeeldingskaartLinks: List<Url>,
     status: EmailStatus
 ) {
 
@@ -59,6 +60,7 @@ class Email private constructor(
                     verzendDatum = parsedEmail.verzendDatum,
                     urls = parsedEmail.urls,
                     hyperlinks = parsedEmail.hyperlinks,
+                    afbeeldingskaartLinks = parsedEmail.afbeeldingskaartLinks,
                     status = EmailStatus.Geregistreerd
                 )
 
@@ -76,6 +78,7 @@ class Email private constructor(
             verzendDatum = parsedEmail.verzendDatum,
             urls = parsedEmail.urls,
             hyperlinks = parsedEmail.hyperlinks,
+            afbeeldingskaartLinks = parsedEmail.afbeeldingskaartLinks,
             status = EmailStatus.TerBeoordeling
         )
 
@@ -91,6 +94,7 @@ class Email private constructor(
                 verzendDatum = snapshot.verzendDatum,
                 urls = snapshot.urls,
                 hyperlinks = snapshot.hyperlinks,
+                afbeeldingskaartLinks = snapshot.afbeeldingskaartLinks,
                 status = snapshot.status
             )
         }

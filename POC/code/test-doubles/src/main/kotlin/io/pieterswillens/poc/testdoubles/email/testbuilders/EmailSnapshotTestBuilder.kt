@@ -17,6 +17,7 @@ class EmailSnapshotTestBuilder {
     private var verzendDatum: Instant? = null
     private var urls = emptyList<Url>()
     private var hyperlinks = emptyList<Hyperlink>()
+    private var afbeeldingskaartLinks = emptyList<Url>()
     private var status: EmailStatus = EmailStatus.Geregistreerd
 
     fun with(
@@ -30,7 +31,8 @@ class EmailSnapshotTestBuilder {
         receivedHeaders: List<ReceivedHeader>? = null,
         verzendDatum: Instant? = null,
         urls: List<Url>? = null,
-        hyperlinks: List<Hyperlink>? = null
+        hyperlinks: List<Hyperlink>? = null,
+        afbeeldingskaartLinks: List<Url>? = null
     ): EmailSnapshotTestBuilder {
         emailId?.let { this.emailId = it }
         fromEmail?.let { this.fromEmail = it }
@@ -43,6 +45,7 @@ class EmailSnapshotTestBuilder {
         verzendDatum?.let { this.verzendDatum = it }
         urls?.let { this.urls = it }
         hyperlinks?.let { this.hyperlinks = it }
+        afbeeldingskaartLinks?.let { this.afbeeldingskaartLinks = it }
 
         return this
     }
@@ -59,6 +62,7 @@ class EmailSnapshotTestBuilder {
             verzendDatum = verzendDatum,
             urls = urls,
             hyperlinks = hyperlinks,
+            afbeeldingskaartLinks = afbeeldingskaartLinks,
             status = status
         )
     }

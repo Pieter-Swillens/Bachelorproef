@@ -28,6 +28,9 @@ object UrlExtractor {
     fun Part.extractHyperlinks(): List<Hyperlink> =
         verzamel(uitHtml = { it.hyperlinksUitHtml() }, uitPlatteTekst = { emptyList() })
 
+    fun Part.extractAfbeeldingskaartLinks(): List<Url> =
+        verzamel(uitHtml = { it.afbeeldingskaartLinksUitHtml() }, uitPlatteTekst = { emptyList() })
+
     private fun <T> Part.verzamel(uitHtml: (String) -> List<T>, uitPlatteTekst: (String) -> List<T>): List<T> =
         try {
             when {
@@ -87,6 +90,12 @@ object UrlExtractor {
                     Hyperlink(it, link.text(), link.attr("title").takeIf { titel -> titel.isNotBlank() })
                 }
             }
+
+    private fun String.afbeeldingskaartLinksUitHtml(): List<Url> =
+        Jsoup.parse(this)
+            .select("area[href]")
+            .map { it.attr("href").zonderRegeleindeEnSpaties() }
+            .alsWebUrls()
 
     private fun String.zonderRegeleindeEnSpaties(): String = replace(REGELEINDE_REGEX, "").trim()
 
